@@ -39,10 +39,11 @@
       <h1>Welcome!</h1>
       <div class="tagline">Enter your name to start your order</div>
       <label for="customerNameWelcome">Your full name</label>
-      <input type="text" id="customerNameWelcome" placeholder="e.g. George Hanna" maxlength="30" autocomplete="off">
+      <input type="text" id="customerNameWelcome" placeholder="e.g. George Hanna" maxlength="30" autocomplete="name" autocapitalize="words" enterkeyhint="next" spellcheck="false">
       <div class="field-hint" id="nameHint"></div>
       <label for="customerPhoneWelcome" style="margin-top:14px;">Phone number</label>
-      <input type="tel" id="customerPhoneWelcome" placeholder="For order updates" maxlength="20" autocomplete="off">
+      <input type="tel" id="customerPhoneWelcome" placeholder="(555) 555-5555" maxlength="20" inputmode="tel" autocomplete="tel-national" enterkeyhint="done">
+      <div class="field-hint" id="phoneHint" aria-live="polite"></div>
       <label class="sms-consent-checkbox-label">
         <input type="checkbox" id="smsConsentCheckbox">
         <span>
@@ -342,13 +343,16 @@
     function validateWelcomeForm() {
       const hasName = hasFullName(nameInput.value);
       const phoneDigits = phoneInput.value.replace(/\D/g, '');
-      const hasValidPhone = phoneDigits.length >= 10;
+      const hasValidPhone = (window.Polish && Polish.phone) ? Polish.phone.valid(phoneInput.value) : phoneDigits.length >= 10;
       continueBtn.disabled = !(hasName && hasValidPhone);
       nameHint.textContent = (nameFieldBlurred && nameInput.value.trim().length > 0 && !hasName) ? 'Please enter first and last name' : '';
     }
     nameInput.addEventListener('input', validateWelcomeForm);
     nameInput.addEventListener('blur', () => { nameFieldBlurred = true; validateWelcomeForm(); });
     phoneInput.addEventListener('input', validateWelcomeForm);
+    if (window.Polish && Polish.phoneUi) Polish.phoneUi(phoneInput, document.getElementById('phoneHint'));
+    nameInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); phoneInput.focus(); } });
+    phoneInput.addEventListener('keydown', e => { if (e.key === 'Enter' && !continueBtn.disabled) continueBtn.click(); });
     nameInput.focus();
 
     continueBtn.addEventListener('click', () => {
@@ -543,7 +547,14 @@
       const checkoutBtn = document.getElementById('checkoutBtn');
 
       if (cart.length === 0) {
-        cartLinesEl.innerHTML = '<div class="cart-empty">Tap items to add them</div>';
+        if (!cartLinesEl.querySelector('.cart-empty-state')) {
+          cartLinesEl.innerHTML = '<div class="cart-empty cart-empty-state">'
+            + '<svg class="pl-ico pl-empty-ico" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="10"/></svg>'
+            + '<div class="cart-empty-title">Your order is empty</div>'
+            + '<div class="cart-empty-sub">Add something from the menu and it will show up here.</div>'
+            + '<button type="button" class="continue-btn cart-empty-btn" id="cartEmptyBtn">Back to the menu</button></div>';
+          document.getElementById('cartEmptyBtn').addEventListener('click', () => document.getElementById('cartCloseBtn').click());
+        }
         checkoutBtn.disabled = true;
       } else {
         cartLinesEl.innerHTML = cart.map(line => {

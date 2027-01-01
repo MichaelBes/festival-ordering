@@ -410,6 +410,61 @@
     flashClass(btn, 'pl-morph', ['pl-morph'], 320);
   }
 
+  /* ---------- US phone field: forgiving input, tidy format, inline validity ---------- */
+  var phone = {
+    // digits only; a leading 1 (country code, also "+1") is dropped because US area codes never start with 1
+    digits: function (v) {
+      var d = String(v || '').replace(/\D/g, '');
+      if (d.charAt(0) === '1') d = d.slice(1);
+      return d.slice(0, 10);
+    },
+    format: function (d) {
+      if (!d) return '';
+      if (d.length <= 3) return '(' + d;
+      if (d.length <= 6) return '(' + d.slice(0, 3) + ') ' + d.slice(3);
+      return '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6);
+    },
+    valid: function (v) {
+      var d = phone.digits(v);
+      return d.length === 10 && /^[2-9]\d{2}[2-9]\d{6}$/.test(d) && !/^(\d)\1{9}$/.test(d);
+    },
+    ok: function (v, optional) { return (optional && !phone.digits(v)) || phone.valid(v); }
+  };
+  function shake(node) { if (node && !reduced) flashClass(node, 'pl-shake', ['pl-shake'], 360); }
+  var PHONE_MSG = 'Enter a 10-digit US phone number';
+  function phoneUi(input, hint) {
+    if (!input) return;
+    var prev = '';
+    function setHint(msg) { if (hint) hint.textContent = msg || ''; }
+    function paint() {
+      var has = !!phone.digits(input.value), ok = phone.valid(input.value);
+      input.classList.toggle('pl-valid', ok);
+      if (ok || !has) { input.classList.remove('pl-invalid'); input.removeAttribute('aria-invalid'); setHint(''); }
+    }
+    input.addEventListener('input', function (e) {
+      var raw = input.value, caret = input.selectionStart == null ? raw.length : input.selectionStart;
+      var n = phone.digits(raw.slice(0, caret)).length;           // digits before the caret
+      var d = phone.digits(raw);
+      if (e && e.inputType && e.inputType.indexOf('delete') === 0 && d === prev && n > 0) {
+        d = d.slice(0, n - 1) + d.slice(n); n -= 1;               // backspace over a separator removes the digit before it
+      }
+      var f = phone.format(d);
+      if (f !== raw) {
+        input.value = f;
+        var pos = 0, seen = 0;
+        while (pos < f.length && seen < n) { if (/\d/.test(f.charAt(pos))) seen++; pos++; }
+        try { input.setSelectionRange(pos, pos); } catch (err) {}
+      }
+      prev = d; paint();
+    });
+    input.addEventListener('blur', function () {
+      if (phone.digits(input.value) && !phone.valid(input.value)) {
+        input.classList.add('pl-invalid'); input.setAttribute('aria-invalid', 'true'); setHint(PHONE_MSG); shake(input);
+      }
+    });
+    prev = phone.digits(input.value); paint();
+  }
+
   /* ---------- Checkout step direction: forward slides in from the right, back from the left ---------- */
   function stepIn(backdrop, dir) {
     if (!backdrop || reduced) return;
@@ -584,6 +639,9 @@
     categoryNav: categoryNav,
     pop: pop,
     stepIn: stepIn,
+    phone: phone,
+    phoneUi: phoneUi,
+    shake: shake,
     morph: morph,
     markLoadedImages: markLoadedImages,
     collapsibleNotes: collapsibleNotes

@@ -352,6 +352,41 @@ h1, h2, h3, .modal h2, .item-name, .category-label { text-wrap: balance; }
 .btn-send-back { border-color: rgba(36, 18, 7, 0.42); }
 
 /* ------------------------------------------------------------------ */
+/* UPDATE: phone field, focus ring, empty cart, modal backdrop blur     */
+/* ------------------------------------------------------------------ */
+/* Focus ring: soft gold halo on every text field (checkboxes/radios keep their own look) */
+input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea { transition: border-color 0.15s, box-shadow 0.15s; }
+input:not([type=checkbox]):not([type=radio]):not([type=range]):focus, textarea:focus {
+  outline: none; border-color: var(--gold-bright); box-shadow: 0 0 0 4px rgba(224, 165, 33, 0.22);
+}
+/* Phone field: valid = quiet green check inside the field; invalid = red outline + shake */
+#phoneHint { margin-bottom: 0; }
+.welcome-card input.pl-valid {
+  padding-right: 44px; background-repeat: no-repeat; background-position: right 14px center; background-size: 20px 20px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F8A4C' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+}
+input.pl-invalid:not([type=checkbox]):not([type=radio]), input.pl-invalid:not([type=checkbox]):not([type=radio]):focus {
+  border-color: var(--danger); box-shadow: 0 0 0 4px rgba(193, 53, 15, 0.14);
+}
+@keyframes pl-shake { 0%, 100% { transform: none; } 20% { transform: translateX(-5px); } 40% { transform: translateX(4px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+.pl-shake { animation: pl-shake 0.32s var(--pl-ease-out); }
+
+/* Empty cart: a calm dead-end-free state */
+@keyframes pl-empty-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.cart-empty-state { margin-top: var(--s-1); padding: 0 var(--s-2); animation: pl-empty-in 0.3s var(--pl-ease-out) both; }
+.pl-empty-ico { width: 36px; height: 36px; margin: 0 auto var(--s-0); stroke: var(--gold); stroke-width: 2; opacity: 0.85; }
+.cart-empty-title { font-family: 'Anton', sans-serif; letter-spacing: 0.04em; font-size: var(--fs-md); color: var(--ink); }
+.cart-empty-sub { font-size: var(--fs-sm); margin-top: var(--s-0); text-wrap: pretty; }
+.cart-empty-btn { width: auto; padding: 10px var(--s-4); margin-top: var(--s-1); }
+
+/* Modal backdrop: the menu behind softly blurs (fades in with the dim) */
+@keyframes pl-blur { from { -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); } to { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); } }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .modal-backdrop { -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: pl-fade 0.18s ease-out, pl-blur 0.18s ease-out; }
+}
+@media (prefers-reduced-transparency: reduce) { .modal-backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* ------------------------------------------------------------------ */
 /* Reduced motion: switch the whole layer off                           */
 /* ------------------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
@@ -362,6 +397,7 @@ h1, h2, h3, .modal h2, .item-name, .category-label { text-wrap: balance; }
   .pl-js .item-image { animation: none !important; opacity: 1 !important; }
   .pl-check-svg path, .pl-big-check path, .pl-big-check circle { animation-duration: 0.01ms !important; animation-delay: 0s !important; }
   .pl-morph .pl-ico-h, .pl-morph .pl-ico-v { animation: none !important; }
+  .pl-shake, .cart-empty-state { animation: none !important; }
   .pl-big-check, .pl-handoff-in, .pl-skel-bar, .pl-status-skel, .pl-hero-img { animation: none !important; transition-duration: 0.01ms !important; }
 }
 

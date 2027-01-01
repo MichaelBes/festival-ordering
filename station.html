@@ -26,10 +26,11 @@
       <h1>Welcome!</h1>
       <div class="tagline">Enter your name to start your order</div>
       <label for="customerNameWelcome">Your full name</label>
-      <input type="text" id="customerNameWelcome" placeholder="e.g. George Hanna" maxlength="30" autocomplete="off">
+      <input type="text" id="customerNameWelcome" placeholder="e.g. George Hanna" maxlength="30" autocomplete="off" autocapitalize="words" enterkeyhint="next" spellcheck="false">
       <div class="field-hint" id="nameHint"></div>
       <label for="customerPhoneWelcome" style="margin-top:14px;">Phone number (optional)</label>
-      <input type="tel" id="customerPhoneWelcome" placeholder="For order updates, if enabled" maxlength="20" autocomplete="off">
+      <input type="tel" id="customerPhoneWelcome" placeholder="(555) 555-5555, optional" maxlength="20" inputmode="tel" autocomplete="off" enterkeyhint="done">
+      <div class="field-hint" id="phoneHint" aria-live="polite"></div>
       <label class="sms-consent-checkbox-label">
         <input type="checkbox" id="smsConsentCheckbox">
         <span>
@@ -280,11 +281,16 @@
 
     function updateNameHint() {
       const valid = hasFullName(nameInput.value);
-      continueBtn.disabled = !valid;
+      const phoneOk = !(window.Polish && Polish.phone) || Polish.phone.ok(phoneInput.value, true); // optional, but a typed number must be valid
+      continueBtn.disabled = !(valid && phoneOk);
       nameHint.textContent = (nameFieldBlurred && nameInput.value.trim().length > 0 && !valid) ? 'Please enter first and last name' : '';
     }
     nameInput.addEventListener('input', updateNameHint);
     nameInput.addEventListener('blur', () => { nameFieldBlurred = true; updateNameHint(); });
+    phoneInput.addEventListener('input', updateNameHint);
+    if (window.Polish && Polish.phoneUi) Polish.phoneUi(phoneInput, document.getElementById('phoneHint'));
+    nameInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); phoneInput.focus(); } });
+    phoneInput.addEventListener('keydown', e => { if (e.key === 'Enter' && !continueBtn.disabled) continueBtn.click(); });
     nameInput.focus();
 
     continueBtn.addEventListener('click', () => {
