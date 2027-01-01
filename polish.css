@@ -562,3 +562,9 @@ body { overflow-x: clip; }
 
 .pl-cat-wrap { position: sticky; top: 0; z-index: 6; }
 .pl-cat-wrap > .pl-cat-nav { position: static; }
+/* Cart modal room: taller cap, list uses all spare height (inline 50vh removed),
+   totals compact so more items show. */
+.modal { max-height: 92dvh; }
+.cart-lines { max-height: none !important; }
+#cartTotal { font-size: 2rem; }
+.cart-total-row { padding: 6px 0; }
