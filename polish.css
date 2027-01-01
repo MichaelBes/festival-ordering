@@ -622,3 +622,11 @@ body { overflow-x: clip; }
 .cart-line-remove { position: absolute; top: -2px; right: 0; }
 .cart-qty-stepper button { width: 28px; height: 28px; font-size: 16px; }
 .cart-line { padding: 8px 0; }
+
+/* Empty cart: just the message and one way back — no $0.00 totals, note, dead Checkout, or duplicate Keep Ordering */
+.modal.pl-cart-empty .cart-total-row,
+.modal.pl-cart-empty .order-notes-field,
+.modal.pl-cart-empty #checkoutBtn,
+.modal.pl-cart-empty #cartCloseBtn { display: none; }
+.modal.pl-cart-empty .cart-empty-state { padding: 24px 16px 12px; }
+.modal.pl-cart-empty .cart-empty-btn { margin-top: 20px; }

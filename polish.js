@@ -618,9 +618,11 @@
     hint.className = 'pl-scroll-hint'; hint.textContent = '↓ more items';
     if (list.parentNode) { list.parentNode.style.position = 'relative'; list.parentNode.appendChild(hint); }
     var update = function () {
+      var empty = !!list.querySelector('.cart-empty-state');
+      if (list.parentNode) list.parentNode.classList.toggle('pl-cart-empty', empty);
       var more = list.scrollHeight - list.clientHeight;
-      var below = more > 4 && list.scrollTop < more - 4;
-      list.classList.toggle('pl-fade-top', list.scrollTop > 4);
+      var below = !empty && more > 4 && list.scrollTop < more - 4;
+      list.classList.toggle('pl-fade-top', !empty && list.scrollTop > 4);
       list.classList.toggle('pl-fade-bottom', below);
       hint.classList.toggle('on', below);
       if (below) hint.style.top = (list.offsetTop + list.clientHeight - 34) + 'px';
