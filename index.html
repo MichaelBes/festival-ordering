@@ -530,6 +530,7 @@
     function renderCartBar() {
       const bar = document.getElementById('cartBar');
       const count = cart.reduce((sum, l) => sum + l.qty, 0);
+      if (document.getElementById('cartModal').style.display === 'flex') { bar.style.display = 'none'; return; }
       if (count === 0) {
         bar.style.display = 'none';
         lastBarCount = 0;
@@ -550,7 +551,7 @@
       if (cart.length === 0) {
         if (!cartLinesEl.querySelector('.cart-empty-state')) {
           cartLinesEl.innerHTML = '<div class="cart-empty cart-empty-state">'
-            + '<svg class="pl-ico pl-empty-ico" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="10"/></svg>'
+            + '<svg class="pl-ico pl-empty-ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 34a16 16 0 0 1 32 0"/><line x1="5" y1="38" x2="43" y2="38"/><circle cx="24" cy="14" r="2.5"/></svg>'
             + '<div class="cart-empty-title">Your order is empty</div>'
             + '<div class="cart-empty-sub">Add something from the menu and it will show up here.</div>'
             + '<button type="button" class="continue-btn cart-empty-btn" id="cartEmptyBtn">Back to the menu</button></div>';
