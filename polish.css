@@ -94,14 +94,17 @@
   100% { box-shadow: 0 6px 20px rgba(0,0,0,0.35), 0 0 0 16px rgba(224,165,33,0); }
 }
 .pl-pulse { animation: pl-pulse 0.32s var(--pl-ease-spring); }
-.cart-bar.pl-pulse { animation: pl-pulse 0.32s var(--pl-ease-spring), pl-ring 0.55s ease-out; }
+.cart-bar.pl-pulse { animation: pl-ring 0.55s ease-out; } /* ring only: no scale while the numbers roll */
 
-@keyframes pl-roll {
-  from { opacity: 0; transform: translateY(calc(var(--pl-dir, 1) * 55%)); }
-  to   { opacity: 1; transform: none; }
+.pl-odo-slot { display: inline-block; position: relative; overflow: hidden; vertical-align: bottom; white-space: pre; line-height: 1.25; }
+.pl-odo-slot::before {
+  content: attr(data-old); position: absolute; left: 0; top: 0;
+  animation: pl-odo-out 0.24s var(--pl-ease-out) var(--pl-d, 0ms) both;
 }
-.pl-odo-char { display: inline-block; white-space: pre; }
-.pl-odo-char.pl-roll { animation: pl-roll 0.26s var(--pl-ease-out) both; animation-delay: calc(var(--pl-i, 0) * 25ms); }
+.pl-odo-new { display: inline-block; animation: pl-odo-in 0.24s var(--pl-ease-out) var(--pl-d, 0ms) both; }
+@keyframes pl-odo-in  { from { opacity: 0.35; transform: translateY(calc(var(--pl-dir, 1) * 70%)); } to { opacity: 1; transform: none; } }
+@keyframes pl-odo-out { from { opacity: 1; transform: none; } to { opacity: 0.2; transform: translateY(calc(var(--pl-dir, 1) * -70%)); } }
+#cartBarTotal, #cartBarSummary, #cartTotal, #cartSubtotal, #cartCardFee, .stat-value { font-variant-numeric: tabular-nums; }
 
 /* ------------------------------------------------------------------ */
 /* 3. Skeleton handoff — shimmer until images / availability arrive     */
@@ -144,16 +147,22 @@
   position: absolute; top: 0; left: 0; height: 100%; width: 0;
   border-radius: 999px; background: var(--maroon-bright);
   transition: transform 0.32s var(--pl-ease-out), width 0.32s var(--pl-ease-out);
-  pointer-events: none; z-index: 0;
+  pointer-events: none; z-index: 2; overflow: hidden;
 }
-.pl-cat-pill {
+/* The white labels ride inside the red pill. The real labels stay one dim colour at all times. */
+.pl-cat-ghost {
+  position: absolute; top: 0; left: 0; display: flex; gap: var(--s-1); width: max-content;
+  transition: transform 0.32s var(--pl-ease-out);
+}
+.pl-cat-ghost-pill { color: #FFF6E4 !important; background: transparent; pointer-events: none; }
+.pl-cat-pill, .pl-cat-ghost-pill {
   position: relative; z-index: 1;
   border: none; background: transparent; color: var(--cream-dim);
   font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: var(--fs-sm);
   padding: 12px var(--s-2); min-height: 44px; border-radius: 999px; white-space: nowrap;
   transition: color 0.2s ease-out; -webkit-appearance: none; appearance: none;
 }
-.pl-cat-pill.active { color: #FFF6E4; }
+.pl-cat-pill.active { color: var(--cream-dim); } /* the white label is the ghost copy inside the pill */
 /* Station layout: nav sits above the scrolling menu inside one grid column */
 .pl-menu-col { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
 .pl-menu-col > .menu-scroll { flex: 1 1 auto; min-height: 0; }
@@ -280,7 +289,7 @@
 /* Reduced motion: switch the whole layer off                           */
 /* ------------------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
-  .modal-backdrop, .modal, .pl-toast, .pl-pulse, .pl-odo-char, .pl-cat-glide, .pl-collapse,
+  .modal-backdrop, .modal, .pl-toast, .pl-pulse, .pl-odo-char, .pl-odo-slot::before, .pl-odo-new, .pl-cat-ghost, .pl-cat-glide, .pl-collapse,
   .status-btn, .pl-note-wrap, .pl-hold-done {
     animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important;
   }
@@ -403,12 +412,12 @@
 .pl-w-15 { width: 15%; } .pl-w-20 { width: 20%; } .pl-w-45 { width: 45%; } .pl-w-55 { width: 55%; }
 .pl-w-60 { width: 60%; } .pl-w-80 { width: 80%; } .pl-w-100 { width: 100%; }
 .pl-h-sm { height: 16px; } .pl-h-md { height: 24px; } .pl-h-lg { height: 32px; } .pl-h-btn { height: 56px; border-radius: 12px; }
-.order-card.pl-skel { display: flex; flex-direction: column; gap: var(--s-1); border-left-color: var(--line); pointer-events: none; }
+.order-card.pl-skel { display: flex; flex-direction: column; gap: var(--s-1); border-left-color: var(--line); pointer-events: none; min-height: 182px; box-sizing: border-box; } /* = a real 1-item card */
 .pl-skel-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--s-0); }
-.pickup-row.pl-skel { min-height: 72px; pointer-events: none; }
+.pickup-row.pl-skel { min-height: 83px; box-sizing: border-box; pointer-events: none; } /* = a real pickup row */
 /* Real cards fade up over the placeholders (first load only) */
-@keyframes pl-handoff { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.pl-handoff-in { animation: pl-handoff 0.3s var(--pl-ease-out) both; animation-delay: calc(var(--pl-i, 0) * 40ms); }
+@keyframes pl-handoff { from { opacity: 0.4; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.pl-handoff-in { animation: pl-handoff 0.24s var(--pl-ease-out) both; animation-delay: calc(var(--pl-i, 0) * 30ms); }
 /* If the first load takes >12s, say so instead of shimmering forever */
 .pl-skel-stalled::after {
   content: 'Still loading — check the Wi-Fi. This screen keeps retrying.';

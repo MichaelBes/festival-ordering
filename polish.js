@@ -69,8 +69,9 @@
     var n = parseFloat(String(s).replace(/[^0-9.\-]/g, ''));
     return isNaN(n) ? 0 : n;
   }
-  // Sets el's text to `next`, rolling only the characters that changed.
-  // textContent still reads as the full string, so other code can read it.
+  // Sets el's text to `next`. Only changed DIGITS roll (clipped slot-machine). Everything else is plain
+  // text, and the new characters are in normal flow, so the box is already its final width on frame 1.
+  // textContent always reads as exactly the new text.
   function odometer(node, next) {
     if (!node) return;
     next = String(next);
@@ -78,17 +79,31 @@
     if (prev === next) return;
     node.setAttribute('data-pl-v', next);
     if (reduced || prev == null) { node.textContent = next; return; }
+    var pt = prev.split(/(\d+)/), nt = next.split(/(\d+)/);
+    if (pt.length !== nt.length) { node.textContent = next; return; }   // shape changed ("—" -> "$5"): no roll
     var dir = num(next) >= num(prev) ? 1 : -1;
-    node.textContent = '';
-    for (var i = 0; i < next.length; i++) {
-      var fromRight = next.length - 1 - i;
-      var prevChar = prev.length - 1 - fromRight >= 0 ? prev.charAt(prev.length - 1 - fromRight) : null;
-      var span = el('span', 'pl-odo-char' + (prevChar !== next.charAt(i) ? ' pl-roll' : ''));
-      span.textContent = next.charAt(i);
-      span.style.setProperty('--pl-dir', dir);
-      span.style.setProperty('--pl-i', fromRight);
-      node.appendChild(span);
+    var frag = document.createDocumentFragment();
+    for (var k = 0; k < nt.length; k++) {
+      if (k % 2 === 0) { if (nt[k]) frag.appendChild(document.createTextNode(nt[k])); continue; } // non-digits: plain
+      var a0 = pt[k], b0 = nt[k];
+      for (var i = 0; i < b0.length; i++) {
+        var fromRight = b0.length - 1 - i;
+        var pi = a0.length - 1 - fromRight;
+        var prevChar = pi >= 0 ? a0.charAt(pi) : '';
+        var ch = b0.charAt(i);
+        if (prevChar === ch) { frag.appendChild(document.createTextNode(ch)); continue; }
+        var slot = el('span', 'pl-odo-slot');
+        slot.setAttribute('data-old', prevChar);
+        slot.style.setProperty('--pl-dir', dir);
+        slot.style.setProperty('--pl-d', Math.min(fromRight * 15, 30) + 'ms');
+        var nw = el('span', 'pl-odo-new');
+        nw.textContent = ch;
+        slot.appendChild(nw);
+        frag.appendChild(slot);
+      }
     }
+    node.textContent = '';
+    node.appendChild(frag);
   }
 
   /* ---------- 8. Collapse-then-remove ---------- */
@@ -116,19 +131,27 @@
     if (reduced || !backdrop || !from || !backdrop.animate) return;
     var modal = backdrop.querySelector('.modal');
     if (!modal) return;
+    // 1. Stop the CSS pop before anything is measured or painted (it started when display:flex was set).
+    modal.style.animation = 'none';
     var a = from.getBoundingClientRect ? from.getBoundingClientRect() : from;
-    var b = modal.getBoundingClientRect();
-    if (!a.width || !b.width) return;
+    var b = modal.getBoundingClientRect();              // true final rect: no animation transform in it now
+    if (!a.width || !b.width) { modal.style.animation = ''; return; }
     var scale = Math.max(0.3, Math.min(1, a.width / b.width));
     var dx = (a.left + a.width / 2) - (b.left + b.width / 2);
     var dy = (a.top + a.height / 2) - (b.top + b.height / 2);
-    modal.style.animation = 'none';
+    var start = 'translate(' + dx + 'px,' + dy + 'px) scale(' + scale + ')';
+    // 2. Collapsed state goes in as inline style NOW, in this same synchronous block.
+    modal.style.transform = start; modal.style.opacity = '0.2';
+    // 3. fill:'both' keeps the first keyframe applied until the animation actually starts.
     var anim = modal.animate([
-      { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + scale + ')', opacity: 0.2 },
+      { transform: start, opacity: 0.2 },
       { transform: 'none', opacity: 1 }
-    ], { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
-    var reset = function () { modal.style.animation = ''; };
-    anim.onfinish = reset; anim.oncancel = reset;
+    ], { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' });
+    var reset = function () {
+      modal.style.animation = ''; modal.style.transform = ''; modal.style.opacity = '';
+      try { anim.cancel(); } catch (e) {}
+    };
+    anim.onfinish = reset; anim.oncancel = function () { modal.style.animation = ''; modal.style.transform = ''; modal.style.opacity = ''; };
   }
   function rectOf(node) { return node && node.getBoundingClientRect ? node.getBoundingClientRect() : null; }
 
@@ -284,7 +307,7 @@
   // it survives the page re-rendering its menu.
   function categoryNav(o) {
     var nav = o.nav, scroller = o.scroller, labelSel = o.labelSelector || '.category-label';
-    var built = false, track, glide, pills = [], active = -1, lock = false, lockTimer = null;
+    var built = false, track, glide, ghostRow, pills = [], active = -1, lock = false, lockTimer = null;
 
     function labels() { return Array.prototype.slice.call(scroller.querySelectorAll(labelSel)); }
 
@@ -294,11 +317,16 @@
       nav.innerHTML = '';
       track = el('div', 'pl-cat-track');
       glide = el('div', 'pl-cat-glide');
+      ghostRow = el('div', 'pl-cat-ghost'); // white copies of the labels, clipped to the red pill
+      glide.appendChild(ghostRow);
       track.appendChild(glide);
       pills = ls.map(function (l, i) {
         var b = el('button', 'pl-cat-pill');
         b.type = 'button';
         b.textContent = l.textContent.trim();
+        var g = el('span', 'pl-cat-ghost-pill');
+        g.textContent = b.textContent;
+        ghostRow.appendChild(g);
         b.addEventListener('click', function () { goTo(i); });
         track.appendChild(b);
         return b;
@@ -313,10 +341,11 @@
       active = i;
       pills.forEach(function (p, j) { p.classList.toggle('active', j === i); });
       var p = pills[i];
-      if (instant || reduced) { glide.style.transition = 'none'; }
+      if (instant || reduced) { glide.style.transition = 'none'; ghostRow.style.transition = 'none'; }
       glide.style.width = p.offsetWidth + 'px';
       glide.style.transform = 'translateX(' + p.offsetLeft + 'px)';
-      if (instant) { void glide.offsetWidth; glide.style.transition = ''; }
+      ghostRow.style.transform = 'translateX(' + (-p.offsetLeft) + 'px)'; // cancels the glide's move: labels stay put
+      if (instant) { void glide.offsetWidth; glide.style.transition = ''; ghostRow.style.transition = ''; }
       // keep the active pill in view inside the horizontally-scrolling nav
       var left = p.offsetLeft - 16, right = p.offsetLeft + p.offsetWidth + 16;
       if (left < nav.scrollLeft) nav.scrollTo ? nav.scrollTo({ left: left, behavior: reduced ? 'auto' : 'smooth' }) : (nav.scrollLeft = left);
@@ -418,8 +447,8 @@
       ? '<div class="pickup-row pl-skel" aria-hidden="true"><div class="pl-skel-bar pl-w-55 pl-h-lg"></div><div class="pl-skel-bar pl-w-20 pl-h-md"></div></div>'
       : '<div class="order-card pl-skel" aria-hidden="true">' +
           '<div class="pl-skel-top"><div class="pl-skel-bar pl-w-45 pl-h-md"></div><div class="pl-skel-bar pl-w-15 pl-h-sm"></div></div>' +
-          '<div class="pl-skel-bar pl-w-80 pl-h-lg"></div><div class="pl-skel-bar pl-w-60 pl-h-lg"></div>' +
-          '<div class="pl-skel-bar pl-w-100 pl-h-btn"></div></div>';
+          '<div class="pl-skel-bar pl-w-80 pl-h-lg"></div>' +
+          '<div class="pl-skel-bar pl-w-100 pl-h-btn" style="margin-top:auto"></div></div>';
     return one + one + one;
   }
   function setupSkeletons() {
@@ -428,6 +457,7 @@
       if (host.children.length) return;
       host.innerHTML = skelMarkup(host.getAttribute('data-pl-skel'));
       host.setAttribute('aria-busy', 'true');
+      var heldH = host.offsetHeight;
       var stall = setTimeout(function () {
         if (host.querySelector('.pl-skel')) host.classList.add('pl-skel-stalled');
       }, 12000);
@@ -437,11 +467,18 @@
         mo.disconnect(); clearTimeout(stall);
         host.removeAttribute('aria-busy'); host.classList.remove('pl-skel-stalled');
         if (reduced) return;
+        // Hold the placeholder height while the cards fade in, then ease to the natural height.
+        host.style.minHeight = heldH + 'px';
         Array.prototype.slice.call(host.children, 0, 10).forEach(function (c, i) {
-          c.style.setProperty('--pl-i', i);
+          c.style.setProperty('--pl-i', Math.min(i, 3));          // stagger capped: nothing waits > 90 ms
           c.classList.add('pl-handoff-in');
           setTimeout(function () { c.classList.remove('pl-handoff-in'); }, 500);
         });
+        setTimeout(function () {
+          host.style.transition = 'min-height 0.25s var(--pl-ease-out)';
+          host.style.minHeight = '0px';
+          setTimeout(function () { host.style.transition = ''; host.style.minHeight = ''; }, 300);
+        }, 330);
       });
       mo.observe(host, { childList: true });
     });
