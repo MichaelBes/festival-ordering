@@ -478,7 +478,18 @@
   }
 
   /* ---------- 3. Menu photos: shimmer until the image has loaded ---------- */
+  // Blur-up: lqip.js holds a ~24px pre-blurred copy of each photo. It is painted as the image's own
+  // background (same box, so nothing shifts); the real photo sharpens in over it when loaded.
+  function applyLqip(root) {
+    var map = window.PL_LQIP; if (!map) return;
+    var imgs = (root || document).querySelectorAll('img.item-image:not([data-pl-lq])');
+    for (var i = 0; i < imgs.length; i++) {
+      var key = (imgs[i].getAttribute('src') || '').split('/').pop().split('?')[0];
+      if (map[key]) { imgs[i].style.setProperty('--pl-lq', 'url("' + map[key] + '")'); imgs[i].setAttribute('data-pl-lq', '1'); }
+    }
+  }
   function markLoadedImages(root) {
+    applyLqip(root);
     var imgs = (root || document).querySelectorAll('img.item-image:not(.pl-loaded)');
     for (var i = 0; i < imgs.length; i++) if (imgs[i].complete) imgs[i].classList.add('pl-loaded');
   }

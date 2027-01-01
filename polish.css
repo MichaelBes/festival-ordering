@@ -133,6 +133,15 @@
   transition: opacity 0.3s ease-out;
 }
 .pl-js .item-image.pl-loaded { opacity: 1; animation: none; background: none; }
+/* Blur-up: photos that have a placeholder (polish.js sets data-pl-lq) show it blurred in the same box,
+   then the real photo sharpens in. Photos without one keep the shimmer above. clip-path keeps the blur inside the rounded box. */
+.pl-js .item-image[data-pl-lq] {
+  opacity: 1; animation: none; color: transparent;
+  background: var(--pl-lq) center / cover no-repeat;
+  filter: blur(8px); clip-path: inset(0 round 8px);
+  transition: filter 0.45s var(--pl-ease-out);
+}
+.pl-js .item-image[data-pl-lq].pl-loaded { filter: none; background: none; }
 .pl-cat-nav.pl-loading::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px;
   background: linear-gradient(90deg, transparent 0%, var(--gold-bright) 50%, transparent 100%);
@@ -395,6 +404,7 @@ input.pl-invalid:not([type=checkbox]):not([type=radio]), input.pl-invalid:not([t
     animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important;
   }
   .pl-js .item-image { animation: none !important; opacity: 1 !important; }
+  .pl-js .item-image[data-pl-lq] { transition: none !important; filter: none !important; }
   .pl-check-svg path, .pl-big-check path, .pl-big-check circle { animation-duration: 0.01ms !important; animation-delay: 0s !important; }
   .pl-morph .pl-ico-h, .pl-morph .pl-ico-v { animation: none !important; }
   .pl-shake, .cart-empty-state { animation: none !important; }
