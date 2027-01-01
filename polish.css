@@ -532,8 +532,10 @@ h1, h2, h3, .modal h2, .item-name, .category-label { text-wrap: balance; }
 html { -webkit-tap-highlight-color: transparent; }
 button:active:not(:disabled) { transform: scale(.98); }
 
-/* Quantity stepper inside the cart, so qty can change without going back to the menu. */
-.cart-qty-stepper { display: inline-flex; align-items: center; gap: 2px; margin-right: 8px; vertical-align: middle; }
-.cart-qty-stepper button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(36,18,7,.18); background: #fff; font-size: 18px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
-.cart-qty-stepper button:active { transform: scale(.94); }
-.cart-qty-num { min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; }
+/* Quantity stepper inside the cart: compact pill under the item name, site colours,
+   so the name/price row keeps its breathing room. */
+.cart-line-stepper-row { margin-top: 6px; text-align: left; }
+.cart-qty-stepper { display: inline-flex; align-items: center; background: #FFF6E4; border: 1px solid rgba(184,134,11,.35); border-radius: 999px; padding: 2px; }
+.cart-qty-stepper button { width: 32px; height: 32px; border-radius: 50%; border: none; background: transparent; color: #7A1F1F; font-size: 18px; font-weight: 700; line-height: 1; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+.cart-qty-stepper button:active { transform: scale(.9); background: rgba(122,31,31,.08); }
+.cart-qty-num { min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; color: #241207; }
