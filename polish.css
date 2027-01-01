@@ -568,3 +568,9 @@ body { overflow-x: clip; }
 .cart-lines { max-height: none !important; }
 #cartTotal { font-size: 2rem; }
 .cart-total-row { padding: 6px 0; }
+
+/* Cart line: right column = price over stepper, prices stay in receipt column. */
+.cart-line { align-items: flex-start; }
+.cart-line-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; position: relative; padding-right: 34px; }
+.cart-line-price { font-weight: 700; font-variant-numeric: tabular-nums; }
+.cart-line-remove { position: absolute; top: -2px; right: 0; }

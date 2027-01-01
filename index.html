@@ -549,10 +549,10 @@
               ${line.name}
               ${line.optionsText ? `<div class="cart-line-options">${line.optionsText}</div>` : ''}
               ${isDiscountedAddon ? `<div class="cart-line-options addon-note-active">✓ Meal discount applied</div>` : ''}
-              <div class="cart-line-stepper-row"><span class="cart-qty-stepper"><button data-qty="-1" data-line="${line.lineId}" aria-label="One less">−</button><span class="cart-qty-num">${line.qty}</span><button data-qty="1" data-line="${line.lineId}" aria-label="One more">+</button></span></div>
             </span>
             <span class="cart-line-right">
-              $${line.price * line.qty}
+              <span class="cart-line-price">$${line.price * line.qty}</span>
+              <span class="cart-qty-stepper"><button data-qty="-1" data-line="${line.lineId}" aria-label="One less">−</button><span class="cart-qty-num">${line.qty}</span><button data-qty="1" data-line="${line.lineId}" aria-label="One more">+</button></span>
               <button class="cart-line-remove" data-remove="${line.lineId}" aria-label="Remove item"><svg class="pl-ico pl-ico-x" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
             </span>
           </div>
