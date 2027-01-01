@@ -176,10 +176,10 @@
       { transform: 'none', opacity: 1 }
     ], { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' });
     var reset = function () {
-      modal.style.animation = ''; modal.style.transform = ''; modal.style.opacity = '';
+      modal.style.animation = 'none'; modal.style.transform = ''; modal.style.opacity = ''; // keep 'none': clearing it replays the CSS pl-pop fade = ghost flash
       try { anim.cancel(); } catch (e) {}
     };
-    anim.onfinish = reset; anim.oncancel = function () { modal.style.animation = ''; modal.style.transform = ''; modal.style.opacity = ''; };
+    anim.onfinish = reset; anim.oncancel = function () { modal.style.animation = 'none'; modal.style.transform = ''; modal.style.opacity = ''; };
   }
   function rectOf(node) { return node && node.getBoundingClientRect ? node.getBoundingClientRect() : null; }
 
