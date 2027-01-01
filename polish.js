@@ -97,41 +97,33 @@
     var prev = node.getAttribute('data-pl-v');
     if (prev === next) return;
     node.setAttribute('data-pl-v', next);
+    cancelAnimationFrame(node.__plCount || 0);
     if (reduced || prev == null) { node.textContent = next; return; }
-    var pt = prev.split(/(\d+)/), nt = next.split(/(\d+)/);
-    if (pt.length !== nt.length) { node.textContent = next; return; }   // shape changed ("—" -> "$5"): no roll
-    var dir = num(next) >= num(prev) ? 1 : -1;
-    var frag = document.createDocumentFragment(), rolled = false;
-    for (var k = 0; k < nt.length; k++) {
-      if (k % 2 === 0) { if (nt[k]) frag.appendChild(document.createTextNode(nt[k])); continue; } // non-digits: plain
-      var a0 = pt[k], b0 = nt[k];
-      for (var i = 0; i < b0.length; i++) {
-        var fromRight = b0.length - 1 - i;
-        var pi = a0.length - 1 - fromRight;
-        var prevChar = pi >= 0 ? a0.charAt(pi) : '';
-        var ch = b0.charAt(i);
-        if (prevChar === ch) { frag.appendChild(document.createTextNode(ch)); continue; }
-        rolled = true;
-        var slot = el('span', 'pl-odo-slot');
-        slot.setAttribute('data-old', prevChar);
-        slot.style.setProperty('--pl-dir', dir);
-        slot.style.setProperty('--pl-d', Math.min(fromRight * 50, 150) + 'ms');
-        var nw = el('span', 'pl-odo-new');
-        nw.textContent = ch;
-        slot.appendChild(nw);
-        frag.appendChild(slot);
-      }
-    }
-    node.textContent = '';
-    node.appendChild(frag);
-    // Settle: after the longest roll (150 ms delay + 900 ms) swap every slot for plain text. A newer call
-    // (data-pl-v changed) owns the node now, so the stale cleanup does nothing.
-    clearTimeout(node.__plSettle);
-    if (rolled) {
-      node.__plSettle = setTimeout(function () {
-        if (node.getAttribute('data-pl-v') === next) node.textContent = next;
-      }, 1150);
-    }
+    // Counter: the VALUE counts through every step between old and new (cents first,
+    // then dimes, dollars, tens... carries propagate naturally), instead of each
+    // digit rolling straight to its final value simultaneously.
+    var re = /^([^\d-]*)(-?[\d,]+(?:\.\d+)?)(.*)$/;
+    var pm = prev.match(re), nm = next.match(re);
+    if (!pm || !nm || pm[1] !== nm[1] || pm[3] !== nm[3]) { node.textContent = next; return; }
+    var from = parseFloat(pm[2].replace(/,/g, '')), to = parseFloat(nm[2].replace(/,/g, ''));
+    if (!isFinite(from) || !isFinite(to) || from === to) { node.textContent = next; return; }
+    var dec = (nm[2].split('.')[1] || '').length;
+    var comma = nm[2].indexOf(',') >= 0;
+    var fmt = function (v) {
+      var s = Math.abs(v).toFixed(dec);
+      if (comma) s = s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      return nm[1] + (v < 0 ? '-' : '') + s + nm[3];
+    };
+    var t0 = null, DUR = 900;
+    var step = function (t) {
+      if (node.getAttribute('data-pl-v') !== next) return; // superseded by a newer count
+      if (t0 == null) t0 = t;
+      var p = Math.min(1, (t - t0) / DUR);
+      var e = 1 - Math.pow(1 - p, 3); // ease-out: fast cents, gentle landing
+      node.textContent = p >= 1 ? next : fmt(from + (to - from) * e);
+      if (p < 1) node.__plCount = requestAnimationFrame(step);
+    };
+    node.__plCount = requestAnimationFrame(step);
   }
 
   /* ---------- 8. Collapse-then-remove ---------- */
