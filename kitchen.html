@@ -5,7 +5,7 @@
 <title>Main Kitchen — St. George Festival</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="style.css">
+<script>document.write('<link rel="stylesheet" href="style.css?t=' + Date.now() + '"><link rel="stylesheet" href="polish.css?t=' + Date.now() + '">');</script>
 </head>
 <body class="kitchen">
   <div class="glow-bar"></div>
@@ -19,8 +19,9 @@
     <div id="queueList"></div>
   </div>
 
-  <script src="config.js"></script>
-  <script src="api.js"></script>
+  <script>document.write('<script src="config.js?t=' + Date.now() + '"><\/script>');</script>
+  <script>document.write('<script src="api.js?t=' + Date.now() + '"><\/script>');</script>
+  <script>document.write('<script src="polish.js?t=' + Date.now() + '"><\/script>');</script>
   <script>
     const KITCHEN_AREA = "main"; // this file is the Main Kitchen screen
 
@@ -126,7 +127,7 @@
       } catch (err) {
         pendingStarts.delete(orderId);
         refresh(); // bring it back if the update failed
-        alert('Could not start that order — please try again.');
+        if (window.Polish) Polish.toast('Could not start that order — please try again.', { kind: 'error' }); else alert('Could not start that order — please try again.');
       }
     });
 

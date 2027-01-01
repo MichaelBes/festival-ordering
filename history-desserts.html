@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <title>Dessert Orders — St. George Festival</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="style.css">
+<script>document.write('<link rel="stylesheet" href="style.css?t=' + Date.now() + '"><link rel="stylesheet" href="polish.css?t=' + Date.now() + '">');</script>
 </head>
 <body>
   <div class="glow-bar"></div>
@@ -21,8 +21,9 @@
     <div class="empty-state">Loading orders...</div>
   </div>
 
-  <script src="config.js"></script>
-  <script src="api.js"></script>
+  <script>document.write('<script src="config.js?t=' + Date.now() + '"><\/script>');</script>
+  <script>document.write('<script src="api.js?t=' + Date.now() + '"><\/script>');</script>
+  <script>document.write('<script src="polish.js?t=' + Date.now() + '"><\/script>');</script>
   <script>
     let allOrders = [];
 
@@ -57,7 +58,7 @@
     }
 
     async function handleUndoPickup(orderId, btn) {
-      if (!confirm(`Send this dessert order back to the Desserts screen?`)) return;
+      if (!window.Polish && !confirm(`Send this dessert order back to the Desserts screen?`)) return;
       btn.disabled = true;
       btn.textContent = 'Undoing...';
       try {
@@ -66,17 +67,23 @@
         const order = allOrders.find(o => o.orderId === orderId);
         if (order) order.dessertStarted = false;
         render();
+        if (window.Polish) Polish.toast('Dessert order sent back to the Desserts screen', { kind: 'success' });
       } catch (err) {
-        alert('Could not undo pickup — ' + err.message);
+        if (window.Polish) Polish.toast('Could not undo pickup — ' + err.message, { kind: 'error', ms: 0 }); else alert('Could not undo pickup — ' + err.message);
         btn.disabled = false;
         btn.textContent = 'Accidentally picked up? Undo';
       }
     }
 
-    document.getElementById('historyList').addEventListener('click', (e) => {
-      const undoPickupBtn = e.target.closest('.undo-pickup-btn');
-      if (undoPickupBtn) { handleUndoPickup(undoPickupBtn.dataset.orderId, undoPickupBtn); return; }
-    });
+    // Undo: press and HOLD (about a second) so a stray tap can't undo anything.
+    if (window.Polish) {
+      Polish.holdDelegate(document.getElementById('historyList'), '.undo-pickup-btn', (btn, d) => handleUndoPickup(d.orderId, btn), { ms: 900, hint: 'Press and hold to undo pickup' });
+    } else {
+      document.getElementById('historyList').addEventListener('click', (e) => {
+        const undoPickupBtn = e.target.closest('.undo-pickup-btn');
+        if (undoPickupBtn) { handleUndoPickup(undoPickupBtn.dataset.orderId, undoPickupBtn); return; }
+      });
+    }
 
     function render() {
       const query = document.getElementById('searchInput').value.trim().toLowerCase();

@@ -5,7 +5,7 @@
 <title>Assembly — St. George Festival</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="style.css">
+<script>document.write('<link rel="stylesheet" href="style.css?t=' + Date.now() + '"><link rel="stylesheet" href="polish.css?t=' + Date.now() + '">');</script>
 </head>
 <body class="kitchen">
   <div class="glow-bar"></div>
@@ -30,8 +30,9 @@
     </div>
   </div>
 
-  <script src="config.js"></script>
-  <script src="api.js"></script>
+  <script>document.write('<script src="config.js?t=' + Date.now() + '"><\/script>');</script>
+  <script>document.write('<script src="api.js?t=' + Date.now() + '"><\/script>');</script>
+  <script>document.write('<script src="polish.js?t=' + Date.now() + '"><\/script>');</script>
   <script>
     let ordersState = [];
     let pendingUpdates = {}; // orderId -> status we've optimistically set but not yet confirmed
@@ -161,7 +162,7 @@
         await sendBackToKitchen(orderId, kitchens);
         if (staysVisible) refresh();
       } catch (err) {
-        alert('Could not send that order back — please try again.');
+        if (window.Polish) Polish.toast('Could not send that order back — please try again.', { kind: 'error' }); else alert('Could not send that order back — please try again.');
         refresh();
       }
     }
@@ -212,7 +213,10 @@
         }
         const only = needed[0];
         if (!only) return;
-        if (!confirm(`Send this order back to ${only.label}? This undoes "Start."`)) return;
+        const okBack = window.Polish
+          ? await Polish.confirmHold({ title: 'Send back?', body: `Send this order back to ${only.label}? This undoes "Start."`, confirmLabel: 'Hold to send back' })
+          : confirm(`Send this order back to ${only.label}? This undoes "Start."`);
+        if (!okBack) return;
         performSendBack(orderId, [only.key]);
         return;
       }
@@ -222,7 +226,10 @@
       // when an order shows up here as soon as just one kitchen starts.
       const notStarted = neededKitchensFor(order).find(k => !order[k.key + 'Started']);
       if (notStarted) {
-        if (!confirm(`${notStarted.label} hasn't started this order yet. Mark it ready anyway?`)) return;
+        const okReady = window.Polish
+          ? await Polish.confirmHold({ title: 'Not started yet', body: `${notStarted.label} hasn't started this order yet. Mark it ready anyway?`, confirmLabel: 'Hold to mark ready' })
+          : confirm(`${notStarted.label} hasn't started this order yet. Mark it ready anyway?`);
+        if (!okReady) return;
       }
 
       pendingUpdates[orderId] = 'ready';
@@ -236,7 +243,7 @@
         delete pendingUpdates[orderId];
         order.status = 'in_progress';
         render();
-        alert('Could not mark that order ready — please try again.');
+        if (window.Polish) Polish.toast('Could not mark that order ready — please try again.', { kind: 'error' }); else alert('Could not mark that order ready — please try again.');
       }
     });
 

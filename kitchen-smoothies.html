@@ -5,7 +5,7 @@
 <title>Smoothies — St. George Festival</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="style.css?v=3">
+<script>document.write('<link rel="stylesheet" href="style.css?t=' + Date.now() + '"><link rel="stylesheet" href="polish.css?t=' + Date.now() + '">');</script>
 </head>
 <body class="pickup">
   <div class="glow-bar"></div>
@@ -16,8 +16,9 @@
 
   <div class="pickup-list" id="pickupList"></div>
 
-  <script src="config.js?v=3"></script>
-  <script src="api.js?v=3"></script>
+  <script>document.write('<script src="config.js?t=' + Date.now() + '"><\/script>');</script>
+  <script>document.write('<script src="api.js?t=' + Date.now() + '"><\/script>');</script>
+  <script>document.write('<script src="polish.js?t=' + Date.now() + '"><\/script>');</script>
   <script>
     // This screen works differently from Main/Sandwich Kitchen — orders
     // appear here as soon as they come in (no "Start" step), and

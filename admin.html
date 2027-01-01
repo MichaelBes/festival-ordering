@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <title>Admin — St. George Festival</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="style.css?v=3">
+<script>document.write('<link rel="stylesheet" href="style.css?t=' + Date.now() + '"><link rel="stylesheet" href="polish.css?t=' + Date.now() + '">');</script>
 </head>
 <body>
   <div class="glow-bar"></div>
@@ -62,8 +62,9 @@
     </div>
   </div>
 
-  <script src="config.js"></script>
-  <script src="api.js"></script>
+  <script>document.write('<script src="config.js?t=' + Date.now() + '"><\/script>');</script>
+  <script>document.write('<script src="api.js?t=' + Date.now() + '"><\/script>');</script>
+  <script>document.write('<script src="polish.js?t=' + Date.now() + '"><\/script>');</script>
   <script>
     document.getElementById('pinInput').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') checkPin();
@@ -333,6 +334,7 @@
       pendingMenuUpdates[itemId] = optimistic;
       menuStatusCache[itemId] = optimistic;
       renderMenuStatusList();
+      if (window.Polish) Polish.pop(document.querySelector(`.status-btn[data-id="${itemId}"][data-status="${status}"]`));
 
       try {
         const result = await setMenuStatus(itemId, status, note);
@@ -342,7 +344,7 @@
         delete pendingMenuUpdates[itemId];
         menuStatusCache[itemId] = previous;
         renderMenuStatusList();
-        alert('Could not update — ' + err.message);
+        if (window.Polish) Polish.toast('Could not update — ' + err.message, { kind: 'error' }); else alert('Could not update — ' + err.message);
       }
     });
 
@@ -363,7 +365,7 @@
         delete pendingMenuUpdates[itemId];
       } catch (err) {
         delete pendingMenuUpdates[itemId];
-        alert('Could not save note — ' + err.message);
+        if (window.Polish) Polish.toast('Could not save note — ' + err.message, { kind: 'error' }); else alert('Could not save note — ' + err.message);
       }
     });
 

@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="style.css">
+<script>document.write('<link rel="stylesheet" href="style.css?t=' + Date.now() + '"><link rel="stylesheet" href="polish.css?t=' + Date.now() + '">');</script>
 </head>
 <body>
   <div class="topbar">
@@ -37,7 +37,10 @@
 
   <!-- Ordering screen, hidden until they continue -->
   <div class="menu-wrap" id="orderScreen" style="display:none;">
-    <div class="menu-scroll" id="menuScroll"></div>
+    <div class="pl-menu-col">
+      <nav class="pl-cat-nav" id="catNav" aria-label="Menu categories"></nav>
+      <div class="menu-scroll" id="menuScroll"></div>
+    </div>
 
     <div class="cart-panel">
       <h2>Your Order</h2>
@@ -183,6 +186,7 @@
   <!-- Confirmation modal -->
   <div class="modal-backdrop" id="confirmModal" style="display:none;">
     <div class="modal">
+      <svg class="pl-big-check" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30"/><path d="M22 37l10 10 19-21"/></svg>
       <h2 id="confirmHeading">Order placed!</h2>
       <div class="confirm-name-big" id="confirmName">Mina</div>
       <div class="confirm-order-id" id="confirmOrderId">Order #S1-001</div>
@@ -190,8 +194,9 @@
     </div>
   </div>
 
-  <script src="config.js"></script>
-  <script src="api.js"></script>
+  <script>document.write('<script src="config.js?t=' + Date.now() + '"><\/script>');</script>
+  <script>document.write('<script src="api.js?t=' + Date.now() + '"><\/script>');</script>
+  <script>document.write('<script src="polish.js?t=' + Date.now() + '"><\/script>');</script>
   <script>
     const station = getStation();
     document.getElementById('stationLabel').textContent = 'Station ' + station;
@@ -204,6 +209,22 @@
     let customizeSelections = []; // chosen choice index per option group, for the open modal
     let menuStatus = {}; // itemId -> { status, note, updatedAt }, refreshed periodically
     let orderStartTime = null; // when this customer/volunteer started browsing the menu
+
+    // ---- Polish helpers (safe no-ops if polish.js ever fails to load) ----
+    function notify(message, opts) {
+      if (window.Polish) Polish.toast(message, opts); else alert(message);
+    }
+    function plText(id, text) {
+      const n = document.getElementById(id);
+      if (!n) return;
+      if (window.Polish) Polish.odometer(n, text); else n.textContent = text;
+    }
+    function pulseCard(id) {
+      if (!window.Polish) return;
+      const n = document.querySelector('#item-card-' + id + ' .count') || document.querySelector('#item-card-' + id + ' .item-badge');
+      Polish.pulse(n);
+    }
+    const catNavCtl = window.Polish ? Polish.categoryNav({ nav: document.getElementById('catNav'), scroller: document.getElementById('menuScroll') }) : null;
 
     let menuStatusAppliedSeq = 0;
     let menuStatusRequestSeq = 0;
@@ -232,9 +253,7 @@
         if (before === after) return;
         const card = document.getElementById('item-card-' + item.id);
         if (!card) return;
-        const built = buildItemCardInner(item);
-        card.className = 'item-card' + (built.outOfStock ? ' item-out-of-stock' : '');
-        card.innerHTML = built.html;
+        patchCard(item);
       });
     }
 
@@ -266,6 +285,7 @@
       document.getElementById('orderingForLabel').textContent = 'Ordering for: ' + customerName;
       document.getElementById('welcomeScreen').style.display = 'none';
       document.getElementById('orderScreen').style.display = 'grid';
+      if (catNavCtl) catNavCtl.refresh();
     });
 
     // ---- Menu ----
@@ -332,6 +352,38 @@
       };
     }
 
+
+    // Updates a card IN PLACE but leaves its photo element alone, so tapping
+    // + or – never makes the picture blink or re-download.
+    function patchCard(item) {
+      const card = document.getElementById('item-card-' + item.id);
+      if (!card) return false;
+      const built = buildItemCardInner(item);
+      card.className = 'item-card' + (built.outOfStock ? ' item-out-of-stock' : '');
+      const tmp = document.createElement('div');
+      tmp.innerHTML = built.html;
+      const oldImg = card.querySelector('.item-image');
+      const newImg = tmp.querySelector('.item-image');
+      let keep = null;
+      if (oldImg && newImg && oldImg.getAttribute('src') === newImg.getAttribute('src')) {
+        keep = oldImg;
+        newImg.remove();
+      }
+      Array.from(card.children).forEach(c => { if (c !== keep) c.remove(); });
+      while (tmp.firstChild) card.appendChild(tmp.firstChild);
+      return true;
+    }
+    function refreshCards(ids) {
+      const set = new Set(ids);
+      MENU.forEach(m => { if (m.isAddon) set.add(m.id); }); // add-on price depends on the whole cart
+      let missing = false;
+      set.forEach(id => {
+        const item = MENU.find(m => m.id === id);
+        if (item && !patchCard(item)) missing = true;
+      });
+      if (missing) renderMenu();
+    }
+
     function renderMenu() {
       const wrap = document.getElementById('menuScroll');
       const categories = [...new Set(MENU.map(m => m.category))];
@@ -386,7 +438,7 @@
         checkoutBtn.disabled = false;
       }
 
-      document.getElementById('cartTotal').textContent = '$' + cartTotal();
+      plText('cartTotal', '$' + cartTotal());
     }
 
     // Simple items (no customization): grid stepper adds/removes directly.
@@ -410,29 +462,39 @@
           line.qty -= 1;
           if (line.qty <= 0) cart = cart.filter(l => l !== line);
         }
-        renderMenu();
+        refreshCards([id]);
         renderCart();
+        pulseCard(id);
         return;
       }
       const customizeBtn = e.target.closest('button[data-customize-id]');
-      if (customizeBtn) openCustomizeModal(customizeBtn.dataset.customizeId);
+      if (customizeBtn) openCustomizeModal(customizeBtn.dataset.customizeId, customizeBtn);
     });
 
     // Cart panel: remove a line entirely (works for both simple and customized lines).
     document.getElementById('cartLines').addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-remove]');
       if (!btn) return;
-      cart = cart.filter(l => l.lineId !== btn.dataset.remove);
-      renderMenu();
-      renderCart();
+      const lineEl = btn.closest('.cart-line');
+      if (lineEl && lineEl.classList.contains('pl-collapse')) return; // already removing
+      const lineId = btn.dataset.remove;
+      const removed = cart.find(l => l.lineId === lineId);
+      const apply = () => {
+        cart = cart.filter(l => l.lineId !== lineId);
+        refreshCards(removed ? [removed.itemId] : []);
+        renderCart();
+      };
+      if (window.Polish && lineEl) Polish.collapseThen(lineEl, apply); else apply();
     });
 
     // ---- Customization modal ----
-    function openCustomizeModal(itemId) {
+    function openCustomizeModal(itemId, originEl) {
       customizingItem = MENU.find(m => m.id === itemId);
       customizeSelections = customizingItem.options.map(g => g.default);
       renderCustomizeModal();
+      const fromRect = window.Polish && originEl ? Polish.rectOf(originEl.closest('.item-card') || originEl) : null;
       document.getElementById('customizeModal').style.display = 'flex';
+      if (fromRect) Polish.expandFrom(document.getElementById('customizeModal'), fromRect);
     }
 
     function renderCustomizeModal() {
@@ -479,8 +541,9 @@
         });
       }
       document.getElementById('customizeModal').style.display = 'none';
-      renderMenu();
+      refreshCards([customizingItem.id]);
       renderCart();
+      pulseCard(customizingItem.id);
     });
 
     function cartTotal() {
@@ -511,11 +574,11 @@
       const price = parseFloat(priceRaw);
 
       if (!desc) {
-        alert('Please enter a description for the custom item.');
+        notify('Please enter a description for the custom item.', { kind: 'error' });
         return;
       }
       if (isNaN(price) || price < 0) {
-        alert('Please enter a valid price.');
+        notify('Please enter a valid price.', { kind: 'error' });
         return;
       }
 
@@ -530,20 +593,22 @@
       });
 
       document.getElementById('customItemModal').style.display = 'none';
-      renderMenu();
       renderCart();
+      notify('Custom item added', { kind: 'success', ms: 1400 });
     });
 
     document.getElementById('checkoutBtn').addEventListener('click', async () => {
       const checkoutBtn = document.getElementById('checkoutBtn');
       const originalText = checkoutBtn.textContent;
       checkoutBtn.disabled = true;
-      checkoutBtn.textContent = 'Checking availability...';
+      if (window.Polish) Polish.setBtnState(checkoutBtn, 'loading', 'Checking availability...');
+      else checkoutBtn.textContent = 'Checking availability...';
       try {
         await runCheckoutAvailabilityCheck();
       } finally {
         checkoutBtn.disabled = false;
-        checkoutBtn.textContent = originalText;
+        if (window.Polish) Polish.setBtnState(checkoutBtn, 'idle', originalText);
+        else checkoutBtn.textContent = originalText;
       }
     });
 
@@ -565,7 +630,7 @@
         // If the check itself fails, don't block checkout over a network
         // hiccup — fall through using whatever we already had cached.
       }
-      renderMenu();
+      refreshCards(MENU.map(m => m.id));
 
       const cartItemIds = [...new Set(cart.map(l => l.itemId))];
       const outOfStock = [];
@@ -686,7 +751,7 @@
         document.getElementById('cashConfirmModal').style.display = 'none';
         showConfirmation(result.orderId);
       } catch (err) {
-        alert('Something went wrong sending your order. Please tell a volunteer.\n' + err.message);
+        notify('Something went wrong sending your order. Please tell a volunteer. ' + err.message, { kind: 'error', ms: 0 });
         document.getElementById('cashSendingState').style.display = 'none';
         document.getElementById('cashKeypadState').style.display = 'block';
         enteredPasscode = '';
@@ -729,7 +794,7 @@
         pendingOrderId = result.orderId;
         pollPaymentStatus();
       } catch (err) {
-        alert('Something went wrong starting the order. Please tell a volunteer.\n' + err.message);
+        notify('Something went wrong starting the order. Please tell a volunteer. ' + err.message, { kind: 'error', ms: 0 });
         hideAllModals();
       }
     });
@@ -793,11 +858,20 @@
       setTimeout(resetToWelcomeScreen, CONFIRMATION_DISPLAY_MS);
     }
 
-    document.getElementById('cancelOrderBtn').addEventListener('click', () => {
-      if (cart.length === 0 || confirm('Cancel this order and clear the cart? This cannot be undone.')) {
+    // Cancel Order: hold to confirm when there's something in the cart
+    // (a tap is enough if the cart is empty).
+    if (window.Polish) {
+      Polish.hold(document.getElementById('cancelOrderBtn'), () => {
         resetToWelcomeScreen();
-      }
-    });
+        notify('Order cleared', { ms: 1600 });
+      }, { ms: 900, shouldHold: () => cart.length > 0, hint: 'Press and hold to cancel this order' });
+    } else {
+      document.getElementById('cancelOrderBtn').addEventListener('click', () => {
+        if (cart.length === 0 || confirm('Cancel this order and clear the cart? This cannot be undone.')) {
+          resetToWelcomeScreen();
+        }
+      });
+    }
 
     renderMenu();
     renderCart();

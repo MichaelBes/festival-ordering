@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <title>Order History — St. George Festival</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>document.write('<link rel="stylesheet" href="style.css?t=' + Date.now() + '">');</script>
+<script>document.write('<link rel="stylesheet" href="style.css?t=' + Date.now() + '"><link rel="stylesheet" href="polish.css?t=' + Date.now() + '">');</script>
 </head>
 <body>
   <div class="glow-bar"></div>
@@ -23,6 +23,7 @@
 
   <script>document.write('<script src="config.js?t=' + Date.now() + '"><\/script>');</script>
   <script>document.write('<script src="api.js?t=' + Date.now() + '"><\/script>');</script>
+  <script>document.write('<script src="polish.js?t=' + Date.now() + '"><\/script>');</script>
   <script>
     let allOrders = [];
 
@@ -63,8 +64,10 @@
       `;
     }
 
+    function Polish_notify(m) { if (window.Polish) Polish.toast(m, { kind: 'error', ms: 0 }); else alert(m); }
+
     async function handleUndoPickup(orderId, btn) {
-      if (!confirm(`Move order ${orderId} back to Ready on the Pickup screen?`)) return;
+      if (!window.Polish && !confirm(`Move order ${orderId} back to Ready on the Pickup screen?`)) return;
       btn.disabled = true;
       btn.textContent = 'Undoing...';
       try {
@@ -73,15 +76,16 @@
         const order = allOrders.find(o => o.orderId === orderId);
         if (order) order.status = isDrinksOnlyOrder(order.items) ? 'in_progress' : 'ready';
         render();
+        if (window.Polish) Polish.toast('Order ' + orderId + ' moved back to Ready', { kind: 'success' });
       } catch (err) {
-        alert('Could not undo pickup — ' + err.message);
+        Polish_notify('Could not undo pickup — ' + err.message);
         btn.disabled = false;
         btn.textContent = 'Accidentally picked up? Undo';
       }
     }
 
     async function handleUndoReady(orderId, btn) {
-      if (!confirm(`Send order ${orderId} back to in progress on the Assembly screen?`)) return;
+      if (!window.Polish && !confirm(`Send order ${orderId} back to in progress on the Assembly screen?`)) return;
       btn.disabled = true;
       btn.textContent = 'Sending back...';
       try {
@@ -90,19 +94,27 @@
         const order = allOrders.find(o => o.orderId === orderId);
         if (order) order.status = 'in_progress';
         render();
+        if (window.Polish) Polish.toast('Order ' + orderId + ' sent back to in progress', { kind: 'success' });
       } catch (err) {
-        alert('Could not send that order back — ' + err.message);
+        Polish_notify('Could not send that order back — ' + err.message);
         btn.disabled = false;
         btn.textContent = 'Marked Ready too soon? Send back to in progress';
       }
     }
 
-    document.getElementById('historyList').addEventListener('click', (e) => {
-      const undoPickupBtn = e.target.closest('.undo-pickup-btn');
-      if (undoPickupBtn) { handleUndoPickup(undoPickupBtn.dataset.orderId, undoPickupBtn); return; }
-      const undoReadyBtn = e.target.closest('.undo-ready-btn');
-      if (undoReadyBtn) { handleUndoReady(undoReadyBtn.dataset.orderId, undoReadyBtn); return; }
-    });
+    // Undo buttons: press and HOLD (about a second) so a stray tap can't undo anything.
+    if (window.Polish) {
+      const listEl = document.getElementById('historyList');
+      Polish.holdDelegate(listEl, '.undo-pickup-btn', (btn, d) => handleUndoPickup(d.orderId, btn), { ms: 900, hint: 'Press and hold to undo pickup' });
+      Polish.holdDelegate(listEl, '.undo-ready-btn', (btn, d) => handleUndoReady(d.orderId, btn), { ms: 900, hint: 'Press and hold to send back' });
+    } else {
+      document.getElementById('historyList').addEventListener('click', (e) => {
+        const undoPickupBtn = e.target.closest('.undo-pickup-btn');
+        if (undoPickupBtn) { handleUndoPickup(undoPickupBtn.dataset.orderId, undoPickupBtn); return; }
+        const undoReadyBtn = e.target.closest('.undo-ready-btn');
+        if (undoReadyBtn) { handleUndoReady(undoReadyBtn.dataset.orderId, undoReadyBtn); return; }
+      });
+    }
 
     function render() {
       const query = document.getElementById('searchInput').value.trim().toLowerCase();

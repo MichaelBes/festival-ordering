@@ -16,7 +16,7 @@
 <meta name="twitter:description" content="Order food online for the St. George Egyptian Festival, August 22-23, 2026.">
 <meta name="twitter:image" content="https://stgeorgeegyptianfestival.com/images/flyer.jpeg">
 
-<link rel="stylesheet" href="style.css">
+<script>document.write('<link rel="stylesheet" href="style.css?t=' + Date.now() + '"><link rel="stylesheet" href="polish.css?t=' + Date.now() + '">');</script>
 <script src="https://web.squarecdn.com/v1/square.js"></script>
 </head>
 <body>
@@ -53,6 +53,7 @@
 
   <!-- Ordering screen: mobile-first, full-width menu, no side cart panel -->
   <div class="mobile-menu-wrap" id="orderScreen" style="display:none;">
+    <nav class="pl-cat-nav" id="catNav" aria-label="Menu categories"></nav>
     <div class="menu-scroll" id="menuScroll"></div>
     <div class="site-footer">
       An annual event hosted by <a href="https://stgeorgechicago.org" target="_blank" rel="noopener">St. George Coptic Orthodox Church of Illinois</a>
@@ -151,6 +152,7 @@
   <!-- Confirmation -->
   <div class="modal-backdrop" id="confirmModal" style="display:none;">
     <div class="modal">
+      <svg class="pl-big-check" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30"/><path d="M22 37l10 10 19-21"/></svg>
       <h2>Order placed!</h2>
       <div class="confirm-name-big" id="confirmName">Mina</div>
       <div class="confirm-order-id" id="confirmOrderId">Order #ONL-001</div>
@@ -159,8 +161,9 @@
     </div>
   </div>
 
-  <script src="config.js"></script>
-  <script src="api.js"></script>
+  <script>document.write('<script src="config.js?t=' + Date.now() + '"><\/script>');</script>
+  <script>document.write('<script src="api.js?t=' + Date.now() + '"><\/script>');</script>
+  <script>document.write('<script src="polish.js?t=' + Date.now() + '"><\/script>');</script>
   <script>
     let cart = [];
     let customerName = '';
@@ -173,6 +176,25 @@
     let payments, card;
     let applePayInstance = null;
     let googlePayInstance = null;
+    let paymentInFlight = false;
+    let lastBarCount = 0;
+
+    // ---- Polish helpers (safe no-ops if polish.js ever fails to load) ----
+    function notify(message, opts) {
+      if (window.Polish) Polish.toast(message, opts); else alert(message);
+    }
+    function plText(id, text) {
+      const n = document.getElementById(id);
+      if (!n) return;
+      if (window.Polish) Polish.odometer(n, text); else n.textContent = text;
+    }
+    function pulseCard(id) {
+      if (!window.Polish) return;
+      const n = document.querySelector('#item-card-' + id + ' .count') || document.querySelector('#item-card-' + id + ' .item-badge');
+      Polish.pulse(n);
+    }
+    const catNavCtl = window.Polish ? Polish.categoryNav({ nav: document.getElementById('catNav'), scroller: document.getElementById('orderScreen') }) : null;
+    const notesCtl = window.Polish ? Polish.collapsibleNotes(document.querySelector('#cartModal .order-notes-field'), 'Add a note (allergies, requests)') : null;
 
     // ---- Square Web Payments SDK setup ----
     async function initializeSquare() {
@@ -239,7 +261,7 @@
 
     // Shared by card, Apple Pay, and Google Pay — all three end up with a
     // token, and from there the rest of the flow is identical.
-    async function processPaymentToken(token) {
+    async function processPaymentTokenInner(token, btn) {
       const errorEl = document.getElementById('paymentError');
       errorEl.style.display = 'none';
       const result = await submitOnlineOrder({
@@ -248,10 +270,19 @@
       });
       if (!result.success) throw new Error(result.error || 'Payment failed.');
 
+      if (btn && window.Polish) await Polish.flashSuccess(btn, 'Paid');
       document.getElementById('paymentModal').style.display = 'none';
       document.getElementById('confirmName').textContent = customerName;
       document.getElementById('confirmOrderId').textContent = 'Order #' + result.orderId;
       document.getElementById('confirmModal').style.display = 'flex';
+    }
+
+    // Guards against a double-tap / double-wallet-sheet creating two orders.
+    async function processPaymentToken(token, btn) {
+      if (paymentInFlight) return;
+      paymentInFlight = true;
+      try { await processPaymentTokenInner(token, btn); }
+      finally { paymentInFlight = false; }
     }
 
     function showPaymentError(message) {
@@ -313,6 +344,7 @@
       orderStartTime = Date.now();
       document.getElementById('welcomeScreen').style.display = 'none';
       document.getElementById('orderScreen').style.display = 'block';
+      if (catNavCtl) { catNavCtl.refresh(); catNavCtl.loading(true); }
       refreshMenuStatus();
       setInterval(refreshMenuStatus, MENU_STATUS_POLL_INTERVAL_MS);
     });
@@ -389,6 +421,38 @@
       };
     }
 
+
+    // Updates a card IN PLACE but leaves its photo element alone, so tapping
+    // + or – never makes the picture blink or re-download.
+    function patchCard(item) {
+      const card = document.getElementById('item-card-' + item.id);
+      if (!card) return false;
+      const built = buildItemCardInner(item);
+      card.className = 'item-card' + (built.outOfStock ? ' item-out-of-stock' : '');
+      const tmp = document.createElement('div');
+      tmp.innerHTML = built.html;
+      const oldImg = card.querySelector('.item-image');
+      const newImg = tmp.querySelector('.item-image');
+      let keep = null;
+      if (oldImg && newImg && oldImg.getAttribute('src') === newImg.getAttribute('src')) {
+        keep = oldImg;
+        newImg.remove();
+      }
+      Array.from(card.children).forEach(c => { if (c !== keep) c.remove(); });
+      while (tmp.firstChild) card.appendChild(tmp.firstChild);
+      return true;
+    }
+    function refreshCards(ids) {
+      const set = new Set(ids);
+      MENU.forEach(m => { if (m.isAddon) set.add(m.id); }); // add-on price depends on the whole cart
+      let missing = false;
+      set.forEach(id => {
+        const item = MENU.find(m => m.id === id);
+        if (item && !patchCard(item)) missing = true;
+      });
+      if (missing) renderMenu();
+    }
+
     function renderMenu() {
       const wrap = document.getElementById('menuScroll');
       const categories = [...new Set(MENU.map(m => m.category))];
@@ -423,6 +487,8 @@
         patchMenuForStatusChange(prevStatus);
       } catch (err) {
         console.error('Menu status refresh failed', err);
+      } finally {
+        if (catNavCtl) catNavCtl.loading(false);
       }
     }
 
@@ -433,9 +499,7 @@
         if (before === after) return;
         const card = document.getElementById('item-card-' + item.id);
         if (!card) return;
-        const built = buildItemCardInner(item);
-        card.className = 'item-card' + (built.outOfStock ? ' item-out-of-stock' : '');
-        card.innerHTML = built.html;
+        patchCard(item);
       });
     }
 
@@ -445,11 +509,14 @@
       const count = cart.reduce((sum, l) => sum + l.qty, 0);
       if (count === 0) {
         bar.style.display = 'none';
+        lastBarCount = 0;
         return;
       }
       bar.style.display = 'flex';
-      document.getElementById('cartBarSummary').textContent = count + (count === 1 ? ' item' : ' items');
-      document.getElementById('cartBarTotal').textContent = '$' + finalTotalWithFee().toFixed(2);
+      plText('cartBarSummary', count + (count === 1 ? ' item' : ' items'));
+      plText('cartBarTotal', '$' + finalTotalWithFee().toFixed(2));
+      if (count > lastBarCount && window.Polish) Polish.pulse(bar);
+      lastBarCount = count;
     }
 
     function renderCart() {
@@ -482,15 +549,19 @@
       }
       const subtotal = cartTotal();
       const fee = cardFeeFor(subtotal);
-      document.getElementById('cartSubtotal').textContent = '$' + subtotal.toFixed(2);
-      document.getElementById('cartCardFee').textContent = '$' + fee.toFixed(2);
-      document.getElementById('cartTotal').textContent = '$' + (subtotal + fee).toFixed(2);
+      plText('cartSubtotal', '$' + subtotal.toFixed(2));
+      plText('cartCardFee', '$' + fee.toFixed(2));
+      plText('cartTotal', '$' + (subtotal + fee).toFixed(2));
       renderCartBar();
     }
 
     document.getElementById('cartBar').addEventListener('click', () => {
-      document.getElementById('cartBar').style.display = 'none';
+      const bar = document.getElementById('cartBar');
+      const fromRect = window.Polish ? Polish.rectOf(bar) : null;
+      bar.style.display = 'none';
+      if (notesCtl) notesCtl.sync();
       document.getElementById('cartModal').style.display = 'flex';
+      if (fromRect) Polish.expandFrom(document.getElementById('cartModal'), fromRect);
     });
     document.getElementById('cartCloseBtn').addEventListener('click', () => {
       document.getElementById('cartModal').style.display = 'none';
@@ -499,9 +570,16 @@
     document.getElementById('cartLines').addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-remove]');
       if (!btn) return;
-      cart = cart.filter(l => l.lineId !== btn.dataset.remove);
-      renderMenu();
-      renderCart();
+      const lineEl = btn.closest('.cart-line');
+      if (lineEl && lineEl.classList.contains('pl-collapse')) return; // already removing
+      const lineId = btn.dataset.remove;
+      const removed = cart.find(l => l.lineId === lineId);
+      const apply = () => {
+        cart = cart.filter(l => l.lineId !== lineId);
+        refreshCards(removed ? [removed.itemId] : []);
+        renderCart();
+      };
+      if (window.Polish && lineEl) Polish.collapseThen(lineEl, apply); else apply();
     });
 
     document.getElementById('menuScroll').addEventListener('click', (e) => {
@@ -517,21 +595,24 @@
           line.qty -= 1;
           if (line.qty <= 0) cart = cart.filter(l => l !== line);
         }
-        renderMenu();
+        refreshCards([id]);
         renderCart();
+        pulseCard(id);
         return;
       }
       const customizeBtn = e.target.closest('button[data-customize-id]');
-      if (customizeBtn) openCustomizeModal(customizeBtn.dataset.customizeId);
+      if (customizeBtn) openCustomizeModal(customizeBtn.dataset.customizeId, customizeBtn);
     });
 
     // ---- Customization modal ----
-    function openCustomizeModal(itemId) {
+    function openCustomizeModal(itemId, originEl) {
       customizingItem = MENU.find(m => m.id === itemId);
       customizeSelections = customizingItem.options.map(g => g.default);
       renderCustomizeModal();
+      const fromRect = window.Polish && originEl ? Polish.rectOf(originEl.closest('.item-card') || originEl) : null;
       document.getElementById('cartBar').style.display = 'none';
       document.getElementById('customizeModal').style.display = 'flex';
+      if (fromRect) Polish.expandFrom(document.getElementById('customizeModal'), fromRect);
     }
     function renderCustomizeModal() {
       document.getElementById('customizeTitle').textContent = customizingItem.name;
@@ -572,8 +653,9 @@
         });
       }
       document.getElementById('customizeModal').style.display = 'none';
-      renderMenu();
+      refreshCards([customizingItem.id]);
       renderCart();
+      pulseCard(customizingItem.id);
     });
 
     function cartTotal() {
@@ -605,12 +687,14 @@
       const checkoutBtn = document.getElementById('checkoutBtn');
       const originalText = checkoutBtn.textContent;
       checkoutBtn.disabled = true;
-      checkoutBtn.textContent = 'Checking availability...';
+      if (window.Polish) Polish.setBtnState(checkoutBtn, 'loading', 'Checking availability...');
+      else checkoutBtn.textContent = 'Checking availability...';
       try {
         await runCheckoutAvailabilityCheck();
       } finally {
         checkoutBtn.disabled = false;
-        checkoutBtn.textContent = originalText;
+        if (window.Polish) Polish.setBtnState(checkoutBtn, 'idle', originalText);
+        else checkoutBtn.textContent = originalText;
       }
     });
 
@@ -628,7 +712,7 @@
         const result = await Promise.race([fetchPromise, timeoutPromise]);
         if (result !== 'timeout') menuStatus = result;
       } catch (err) { /* fall through on network hiccup */ }
-      renderMenu();
+      refreshCards(MENU.map(m => m.id));
 
       const cartItemIds = [...new Set(cart.map(l => l.itemId))];
       const outOfStock = [];
@@ -704,7 +788,8 @@
       const errorEl = document.getElementById('paymentError');
       errorEl.style.display = 'none';
       payBtn.disabled = true;
-      payBtn.textContent = 'Processing...';
+      if (window.Polish) Polish.setBtnState(payBtn, 'loading', 'Processing...');
+      else payBtn.textContent = 'Processing...';
 
       try {
         if (!card) throw new Error('Payment form did not load — please refresh and try again.');
@@ -712,12 +797,13 @@
         if (tokenResult.status !== 'OK') {
           throw new Error((tokenResult.errors && tokenResult.errors[0] && tokenResult.errors[0].message) || 'Card was declined.');
         }
-        await processPaymentToken(tokenResult.token);
+        await processPaymentToken(tokenResult.token, payBtn);
       } catch (err) {
         showPaymentError(err.message);
       } finally {
         payBtn.disabled = false;
-        payBtn.textContent = 'Pay Now';
+        if (window.Polish) Polish.setBtnState(payBtn, 'idle', 'Pay Now');
+        else payBtn.textContent = 'Pay Now';
       }
     });
 
@@ -732,6 +818,8 @@
       nameHint.textContent = '';
       document.getElementById('smsConsentCheckbox').checked = false;
       document.getElementById('orderNotes').value = '';
+      if (notesCtl) notesCtl.reset();
+      lastBarCount = 0;
       continueBtn.disabled = true;
       hideAllModals();
       document.getElementById('orderScreen').style.display = 'none';
