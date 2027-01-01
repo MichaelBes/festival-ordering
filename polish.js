@@ -560,6 +560,7 @@
     list.addEventListener('scroll', update, { passive: true });
     new MutationObserver(update).observe(list, { childList: true });
     window.addEventListener('resize', update);
+    document.addEventListener('click', function () { setTimeout(update, 60); setTimeout(update, 420); }, true);
     update();
   })();
 
