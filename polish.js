@@ -530,7 +530,8 @@
 
   /* Scroll-edge fade: cart list fades at whichever edge has more items beyond it. */
   (function () {
-    document.querySelectorAll('.pl-cat-nav').forEach(function (nav) {
+    var wireNav = function (nav) {
+      if (nav.__plFade) return; nav.__plFade = true;
       var upd = function () {
         var more = nav.scrollWidth - nav.clientWidth;
         nav.classList.toggle('pl-fade-left', nav.scrollLeft > 4);
@@ -539,7 +540,10 @@
       nav.addEventListener('scroll', upd, { passive: true });
       window.addEventListener('resize', upd);
       upd(); setTimeout(upd, 500);
-    });
+    };
+    document.querySelectorAll('.pl-cat-nav').forEach(wireNav);
+    new MutationObserver(function () { document.querySelectorAll('.pl-cat-nav').forEach(wireNav); })
+      .observe(document.body, { childList: true, subtree: true });
     var list = document.getElementById('cartLines');
     if (!list) return;
     var update = function () {
