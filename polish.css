@@ -73,7 +73,8 @@
 /* ------------------------------------------------------------------ */
 /* Modal baseline: every modal fades + pops in instead of snapping      */
 /* ------------------------------------------------------------------ */
-@keyframes pl-fade { from { opacity: 0; } to { opacity: 1; } }
+/* Fade only the dim layer's colour, never opacity: opacity on the backdrop fades the modal inside it too, which reads as flicker/ghosting over the menu. */
+@keyframes pl-fade { from { background-color: rgba(36, 18, 7, 0); } to { background-color: rgba(36, 18, 7, 0.55); } }
 @keyframes pl-pop {
   from { opacity: 0; transform: translateY(12px) scale(0.96); }
   to   { opacity: 1; transform: none; }

@@ -169,10 +169,10 @@
     var dy = (a.top + a.height / 2) - (b.top + b.height / 2);
     var start = 'translate(' + dx + 'px,' + dy + 'px) scale(' + scale + ')';
     // 2. Collapsed state goes in as inline style NOW, in this same synchronous block.
-    modal.style.transform = start; modal.style.opacity = '0.2';
+    modal.style.transform = start; modal.style.opacity = '1'; // opaque from the first frame: a translucent modal ghosts the menu through it
     // 3. fill:'both' keeps the first keyframe applied until the animation actually starts.
     var anim = modal.animate([
-      { transform: start, opacity: 0.2 },
+      { transform: start, opacity: 1 },
       { transform: 'none', opacity: 1 }
     ], { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' });
     var reset = function () {
