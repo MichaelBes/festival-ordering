@@ -405,9 +405,9 @@
           const customizedQty = totalQty(item.id) - simpleQty(item.id);
           controlsHtml = `<div class="item-controls-row">
                <div class="stepper">
-                 <button data-action="dec" data-id="${item.id}">–</button>
+                 <button data-action="dec" data-id="${item.id}" aria-label="Remove one"><svg class="pl-ico" viewBox="0 0 16 16" aria-hidden="true"><path class="pl-ico-h" d="M3 8h10"/></svg></button>
                  <span class="count" id="count-${item.id}">${simpleQty(item.id)}</span>
-                 <button data-action="inc" data-id="${item.id}">+</button>
+                 <button data-action="inc" data-id="${item.id}" aria-label="Add one"><svg class="pl-ico" viewBox="0 0 16 16" aria-hidden="true"><path class="pl-ico-h" d="M3 8h10"/><path class="pl-ico-v" d="M8 3v10"/></svg></button>
                </div>
                ${hasOptions ? `<button class="customize-link" data-customize-id="${item.id}">Customize${customizedQty > 0 ? ` <span class="item-badge">${customizedQty}</span>` : ''}</button>` : ''}
              </div>`;
@@ -552,7 +552,7 @@
             </span>
             <span class="cart-line-right">
               $${line.price * line.qty}
-              <button class="cart-line-remove" data-remove="${line.lineId}">✕</button>
+              <button class="cart-line-remove" data-remove="${line.lineId}" aria-label="Remove item"><svg class="pl-ico pl-ico-x" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
             </span>
           </div>
         `;
@@ -619,6 +619,7 @@
         refreshCards([id]);
         renderCart();
         pulseCard(id);
+        if (window.Polish) Polish.morph(document.querySelector('#item-card-' + id + ' button[data-action="' + stepBtn.dataset.action + '"]'));
         return;
       }
       const customizeBtn = e.target.closest('button[data-customize-id]');

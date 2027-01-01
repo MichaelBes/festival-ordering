@@ -321,6 +321,31 @@ h1, h2, h3, .modal h2, .item-name, .category-label { text-wrap: balance; }
 :root { --shadow: 0 1px 2px rgba(36, 18, 7, 0.08), 0 4px 10px rgba(36, 18, 7, 0.07), 0 12px 24px rgba(36, 18, 7, 0.06); }
 
 /* ------------------------------------------------------------------ */
+/* UPDATE: icon morph, optical alignment, concentric radii, alpha borders */
+/* ------------------------------------------------------------------ */
+/* Icons are drawn (not font glyphs) and centred by the button, so +, - and X sit on the true centre */
+.stepper button, .cart-line-remove { display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+.stepper button { padding: 0; }
+.pl-ico { display: block; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; pointer-events: none; }
+.pl-ico-x { width: 18px; height: 18px; stroke-width: 2; }
+.pl-ico path { transform-box: fill-box; transform-origin: center; }
+/* Morph: each bar shrinks along its own length toward a dot (stroke thickness is unchanged), then springs back. < 300 ms */
+@keyframes pl-ico-h-dot { 0% { transform: none; } 42% { transform: scaleX(0.16); } 100% { transform: none; } }
+@keyframes pl-ico-v-dot { 0% { transform: none; } 42% { transform: scaleY(0.16); } 100% { transform: none; } }
+.pl-morph .pl-ico-h { animation: pl-ico-h-dot 0.26s var(--pl-ease-out); }
+.pl-morph .pl-ico-v { animation: pl-ico-v-dot 0.26s var(--pl-ease-out); }
+
+/* Check mark in a success button: centred as one group with its label (was 2.5px low) */
+.checkout-btn.pl-success, .continue-btn.pl-success { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.checkout-btn.pl-success .pl-check-svg, .continue-btn.pl-success .pl-check-svg { margin-right: 0; vertical-align: 0; flex: 0 0 auto; }
+
+/* Concentric radius: inner radius = outer radius (14) - gap to the edge (8) */
+.pl-toast-action { border-radius: 6px; }
+
+/* Alpha borders: the last opaque brown-grey outline becomes a transparent version of the ink colour */
+.btn-send-back { border-color: rgba(36, 18, 7, 0.42); }
+
+/* ------------------------------------------------------------------ */
 /* Reduced motion: switch the whole layer off                           */
 /* ------------------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
@@ -330,6 +355,7 @@ h1, h2, h3, .modal h2, .item-name, .category-label { text-wrap: balance; }
   }
   .pl-js .item-image { animation: none !important; opacity: 1 !important; }
   .pl-check-svg path, .pl-big-check path, .pl-big-check circle { animation-duration: 0.01ms !important; animation-delay: 0s !important; }
+  .pl-morph .pl-ico-h, .pl-morph .pl-ico-v { animation: none !important; }
   .pl-big-check, .pl-handoff-in, .pl-skel-bar, .pl-status-skel, .pl-hero-img { animation: none !important; transition-duration: 0.01ms !important; }
 }
 

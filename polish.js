@@ -399,6 +399,13 @@
     };
   }
 
+  /* ---------- Stepper icon morph: the +/- glyph briefly shrinks toward a dot, then returns ---------- */
+  function morph(btn) {
+    if (!btn || reduced) return;
+    btn.classList.remove('pl-morph'); void btn.offsetWidth; btn.classList.add('pl-morph');
+    setTimeout(function () { btn.classList.remove('pl-morph'); }, 320);
+  }
+
   /* ---------- Checkout step direction: forward slides in from the right, back from the left ---------- */
   function stepIn(backdrop, dir) {
     if (!backdrop || reduced) return;
@@ -538,6 +545,7 @@
     categoryNav: categoryNav,
     pop: pop,
     stepIn: stepIn,
+    morph: morph,
     markLoadedImages: markLoadedImages,
     collapsibleNotes: collapsibleNotes
   };
