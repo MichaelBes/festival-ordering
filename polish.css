@@ -55,16 +55,16 @@
 /* 10. Fitts's law — bigger, closer targets for rushed / gloved hands   */
 /* ------------------------------------------------------------------ */
 .stepper { gap: var(--s-1); }
-.stepper button { width: var(--pl-tap); height: var(--pl-tap); border-radius: 12px; font-size: 1.5rem; }
-.stepper .count { min-width: 24px; font-size: 1.1rem; }
-.customize-link { padding: 12px var(--s-1); min-height: 44px; font-size: 0.9rem; }
+.stepper button { width: var(--pl-tap); height: var(--pl-tap); border-radius: 12px; font-size: var(--fs-lg); }
+.stepper .count { min-width: 24px; font-size: var(--fs-sm); }
+.customize-link { padding: 12px var(--s-1); min-height: 44px; font-size: var(--fs-xs); }
 .cart-line { padding: var(--s-1) 0; min-height: var(--s-6); }
-.cart-line-remove { padding: 12px; margin: -8px -8px -8px 0; font-size: 1.05rem; min-width: 40px; min-height: 40px; }
+.cart-line-remove { padding: 12px; margin: -8px -8px -8px 0; font-size: var(--fs-sm); min-width: 40px; min-height: 40px; }
 .cancel-link { padding: 12px var(--s-2); margin: var(--s-1) auto 0; display: block; width: fit-content; cursor: pointer; }
-.cancel-order-btn { padding: 12px var(--s-2); min-height: 44px; font-size: 0.85rem; }
+.cancel-order-btn { padding: 12px var(--s-2); min-height: 44px; font-size: var(--fs-xs); }
 .order-actions button { min-height: var(--pl-tap); }
-.btn-send-back { min-height: 40px; padding: var(--s-1) 14px; font-size: 0.8rem; }
-.undo-pickup-btn, .undo-ready-btn { min-height: var(--pl-tap); font-size: 0.95rem; padding: 12px; }
+.btn-send-back { min-height: 40px; padding: var(--s-1) 14px; font-size: var(--fs-xs); }
+.undo-pickup-btn, .undo-ready-btn { min-height: var(--pl-tap); font-size: var(--fs-sm); padding: 12px; }
 .status-btn { min-height: 44px; }
 .add-btn { min-height: var(--pl-tap); }
 .keypad button { min-height: 64px; }
@@ -149,7 +149,7 @@
 .pl-cat-pill {
   position: relative; z-index: 1;
   border: none; background: transparent; color: var(--cream-dim);
-  font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 0.95rem;
+  font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: var(--fs-sm);
   padding: 12px var(--s-2); min-height: 44px; border-radius: 999px; white-space: nowrap;
   transition: color 0.2s ease-out; -webkit-appearance: none; appearance: none;
 }
@@ -181,11 +181,11 @@
   display: block; width: 100%; border: none; border-radius: 12px;
   padding: var(--s-2); min-height: 56px; margin-top: var(--s-2);
   background: var(--danger); color: #FFF6E4;
-  font-family: 'Anton', sans-serif; font-size: 1.1rem; letter-spacing: 0.04em;
+  font-family: 'Anton', sans-serif; font-size: var(--fs-sm); letter-spacing: 0.04em;
   -webkit-appearance: none; appearance: none;
 }
 .pl-confirm-hold-btn.pl-go { background: var(--status-ready); }
-.pl-confirm-hint { margin: var(--s-1) 0 0; font-size: 0.85rem; color: var(--cream-dim); }
+.pl-confirm-hint { margin: var(--s-1) 0 0; font-size: var(--fs-xs); color: var(--cream-dim); }
 
 /* ------------------------------------------------------------------ */
 /* 7. Toast stack (replaces alert() popups)                             */
@@ -198,7 +198,7 @@
 .pl-toast {
   pointer-events: auto; max-width: min(480px, 100%);
   background: #2A160A; color: #FFF6E4; border-radius: 14px;
-  padding: 12px var(--s-2); font-size: 0.95rem; font-weight: 600; line-height: 1.35;
+  padding: 12px var(--s-2); font-size: var(--fs-sm); font-weight: 600; line-height: 1.35;
   box-shadow: 0 8px 24px rgba(0,0,0,0.3);
   display: flex; gap: 12px; align-items: flex-start;
   animation: pl-toast-in 0.34s var(--pl-ease-spring) both;
@@ -240,9 +240,11 @@
 .pl-big-check { width: 72px; height: 72px; display: block; margin: 0 auto var(--s-1); color: var(--status-ready); }
 .pl-big-check circle {
   fill: none; stroke: currentColor; stroke-width: 3; opacity: 0.9;
-  stroke-dasharray: 160; stroke-dashoffset: 160; animation: pl-draw 0.5s var(--pl-ease-out) forwards;
+  stroke-dasharray: 190; stroke-dashoffset: 190; animation: pl-draw 0.5s var(--pl-ease-out) forwards;
 }
-.pl-big-check path { stroke-width: 5; stroke-dasharray: 40; animation-delay: 0.35s; }
+.pl-big-check path { stroke-width: 5; stroke-dasharray: 44; stroke-dashoffset: 44; animation-delay: 0.35s; }
+.pl-big-check { animation: pl-check-pop 0.35s 0.75s var(--pl-ease-spring) both; }
+@keyframes pl-check-pop { 0% { transform: scale(1); } 50% { transform: scale(1.12); } 100% { transform: scale(1); } }
 @keyframes pl-draw { to { stroke-dashoffset: 0; } }
 
 /* ------------------------------------------------------------------ */
@@ -268,7 +270,7 @@
 /* ------------------------------------------------------------------ */
 .pl-note-toggle {
   display: inline-block; background: none; border: none; padding: 12px 0; min-height: 44px;
-  color: var(--gold-deep); font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 0.95rem;
+  color: var(--gold-deep); font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: var(--fs-sm);
   text-decoration: underline; cursor: pointer; -webkit-appearance: none; appearance: none;
 }
 .pl-note-wrap { overflow: hidden; max-height: 0; opacity: 0; transition: max-height 0.28s var(--pl-ease-out), opacity 0.2s ease-out; }
@@ -284,4 +286,167 @@
   }
   .pl-js .item-image { animation: none !important; opacity: 1 !important; }
   .pl-check-svg path, .pl-big-check path, .pl-big-check circle { animation-duration: 0.01ms !important; animation-delay: 0s !important; }
+  .pl-big-check, .pl-handoff-in, .pl-skel-bar, .pl-status-skel, .pl-hero-img { animation: none !important; transition-duration: 0.01ms !important; }
+}
+
+
+/* ================================================================== */
+/* ROUND 3 — 1. Type scale (5 sizes) + one big number per screen        */
+/* style.css is never edited. These tokens + the re-declarations below  */
+/* (same selectors, loaded later) replace its ~28 different sizes.      */
+/* ================================================================== */
+:root {
+  --fs-xs: 0.875rem;  /* 14px — captions, hints, tags (never smaller: sunlight) */
+  --fs-sm: 1rem;      /* 16px — body, inputs, buttons */
+  --fs-md: 1.25rem;   /* 20px — item names, key buttons, rows */
+  --fs-lg: 1.75rem;   /* 28px — headings, names, qty lines */
+  --fs-xl: 2.75rem;   /* 44px — THE number on each screen */
+}
+.topbar h1 { font-size: var(--fs-md); }
+.topbar .subtitle { font-size: var(--fs-xs); }
+.welcome-card h1 { font-size: var(--fs-lg); }
+.welcome-card .tagline { font-size: var(--fs-sm); }
+.welcome-card label { font-size: var(--fs-xs); }
+.field-hint { font-size: var(--fs-xs); }
+.welcome-card input { font-size: var(--fs-sm); }
+.sms-consent-headline { font-size: var(--fs-sm); }
+.sms-consent-fineprint { font-size: var(--fs-xs); }
+.continue-btn { font-size: var(--fs-sm); }
+.category-label { font-size: var(--fs-sm); }
+.item-name { font-size: var(--fs-sm); }
+.item-desc { font-size: var(--fs-xs); }
+.addon-note { font-size: var(--fs-xs); }
+.item-status-tag { font-size: var(--fs-xs); }
+.stepper button { font-size: var(--fs-md); }
+.customize-link { font-size: var(--fs-xs); }
+.cart-panel h2 { font-size: var(--fs-sm); }
+.ordering-for { font-size: var(--fs-sm); }
+.cancel-order-btn { font-size: var(--fs-xs); }
+.cart-total-row { font-size: var(--fs-md); }
+.order-notes-field label { font-size: var(--fs-xs); }
+.order-notes-field textarea { font-size: var(--fs-sm); }
+.checkout-btn { font-size: var(--fs-md); }
+.kitchen-choice-btn { font-size: var(--fs-sm); }
+.pay-btn { font-size: var(--fs-sm); }
+.cancel-link { font-size: var(--fs-xs); }
+.confirm-name-big { font-size: var(--fs-xl); }
+.confirm-order-id { font-size: var(--fs-sm); }
+.volunteer-confirm-btn { font-size: var(--fs-md); }
+.flip-icon { font-size: var(--fs-xl); }
+.add-btn { font-size: var(--fs-sm); }
+.item-badge { font-size: var(--fs-xs); }
+.cart-line-options { font-size: var(--fs-xs); }
+.cart-line-remove { font-size: var(--fs-sm); }
+.option-group-label { font-size: var(--fs-sm); }
+.option-choice-btn { font-size: var(--fs-sm); }
+.cash-summary-row { font-size: var(--fs-sm); }
+.cash-summary-row.total { font-size: var(--fs-lg); }
+.keypad button { font-size: var(--fs-md); }
+.keypad button.keypad-back { font-size: var(--fs-sm); }
+.history-link { font-size: var(--fs-xs); }
+.history-search-bar input { font-size: var(--fs-sm); }
+.history-meta { font-size: var(--fs-xs); }
+.undo-pickup-btn { font-size: var(--fs-xs); }
+.undo-ready-btn { font-size: var(--fs-xs); }
+.col-heading { font-size: var(--fs-md); }
+.col-heading .count { font-size: var(--fs-sm); }
+.range-btn { font-size: var(--fs-xs); }
+.sms-error-time { font-size: var(--fs-xs); }
+.order-id { font-size: var(--fs-xs); }
+.order-name { font-size: var(--fs-lg); }
+.order-elapsed { font-size: var(--fs-xs); }
+.order-items-list { font-size: var(--fs-sm); }
+.order-notes-alert { font-size: var(--fs-sm); }
+.order-tag { font-size: var(--fs-xs); }
+.order-actions button { font-size: var(--fs-sm); }
+.btn-send-back { font-size: var(--fs-xs); }
+.pickup-order-id { font-size: var(--fs-sm); }
+.pickup-name { font-size: var(--fs-lg); }
+.status-pill { font-size: var(--fs-sm); }
+.empty-state { font-size: var(--fs-sm); }
+.stat-value { font-size: var(--fs-lg); }
+.stat-label { font-size: var(--fs-xs); }
+.stat-note { font-size: var(--fs-xs); }
+.status-btn { font-size: var(--fs-xs); }
+.menu-status-note { font-size: var(--fs-xs); }
+.site-footer { font-size: var(--fs-xs); }
+.cart-bar { font-size: var(--fs-sm); }
+.cart-bar-total { font-size: var(--fs-md); }
+.cart-bar-view { font-size: var(--fs-xs); }
+.apple-pay-native-btn { font-size: var(--fs-sm); }
+.payment-divider { font-size: var(--fs-xs); }
+
+/* ---- the key number per screen is the biggest thing on it ---- */
+/* Customer + station cart: the total */
+.cart-panel .cart-total-row, .cart-total-row { align-items: baseline; }
+#cartTotal { font-size: var(--fs-xl); line-height: 1.1; }
+.cart-bar-total { font-size: var(--fs-lg); }
+/* Kitchen + assembly: quantity first, then the item name */
+.order-card .order-items-list li { font-size: var(--fs-lg); line-height: 1.2; margin-bottom: var(--s-1); }
+.order-qty { font-family: 'Anton', sans-serif; font-size: var(--fs-xl); color: var(--maroon); margin-right: var(--s-1); line-height: 1; vertical-align: -2px; }
+.order-card .order-name { font-size: var(--fs-md); }
+.order-card .order-id { font-size: var(--fs-sm); }
+/* Pickup board: name is the star, order number second */
+.pickup-name { font-size: var(--fs-xl); line-height: 1.05; }
+.pickup-order-id { font-size: var(--fs-lg); }
+
+
+/* ================================================================== */
+/* ROUND 3 — 2. Skeleton handoff                                        */
+/* ================================================================== */
+.pl-skel-bar, .pl-status-skel {
+  border-radius: 8px;
+  background: linear-gradient(90deg, #EFE3C8 25%, #F8EFD9 50%, #EFE3C8 75%);
+  background-size: 200% 100%;
+  animation: pl-shimmer 1.4s linear infinite;
+}
+.pl-w-15 { width: 15%; } .pl-w-20 { width: 20%; } .pl-w-45 { width: 45%; } .pl-w-55 { width: 55%; }
+.pl-w-60 { width: 60%; } .pl-w-80 { width: 80%; } .pl-w-100 { width: 100%; }
+.pl-h-sm { height: 16px; } .pl-h-md { height: 24px; } .pl-h-lg { height: 32px; } .pl-h-btn { height: 56px; border-radius: 12px; }
+.order-card.pl-skel { display: flex; flex-direction: column; gap: var(--s-1); border-left-color: var(--line); pointer-events: none; }
+.pl-skel-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--s-0); }
+.pickup-row.pl-skel { min-height: 72px; pointer-events: none; }
+/* Real cards fade up over the placeholders (first load only) */
+@keyframes pl-handoff { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.pl-handoff-in { animation: pl-handoff 0.3s var(--pl-ease-out) both; animation-delay: calc(var(--pl-i, 0) * 40ms); }
+/* If the first load takes >12s, say so instead of shimmering forever */
+.pl-skel-stalled::after {
+  content: 'Still loading — check the Wi-Fi. This screen keeps retrying.';
+  display: block; text-align: center; font-size: var(--fs-sm); color: var(--cream-dim); padding: var(--s-2);
+}
+/* Menu cards: availability line reserved while status loads, then collapses smoothly */
+.pl-status-skel { height: 24px; margin: var(--s-1) 0; overflow: hidden; transition: height 0.26s var(--pl-ease-out), margin 0.26s var(--pl-ease-out), opacity 0.2s; }
+.pl-status-skel.pl-skel-gone { margin: 0; opacity: 0; }
+
+/* ================================================================== */
+/* ROUND 3 — 3. Customer hero + glass cart bar (index.html only)        */
+/* ================================================================== */
+.pl-hero {
+  position: relative; width: 100%; height: clamp(152px, 42vw, 200px); overflow: hidden;
+  background: #9d7c49 linear-gradient(135deg, #7a1f10 0%, #9d7c49 100%); /* shows instantly, before the photo */
+}
+.pl-hero-img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%;
+  opacity: 0; transition: opacity 0.4s ease-out;
+}
+.pl-hero-img.pl-loaded { opacity: 1; }
+.pl-hero::after { /* legibility scrim for the headline */
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(60,10,0,0) 30%, rgba(60,10,0,0.82) 100%);
+}
+.pl-hero-copy { position: absolute; left: var(--s-2); right: var(--s-2); bottom: var(--s-2); z-index: 1; color: #FFF6E4; text-shadow: 0 1px 6px rgba(0,0,0,0.5); }
+.pl-hero-kicker { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-bright); }
+.pl-hero h2 { margin: var(--s-0) 0 0; font-family: 'Anton', sans-serif; font-weight: 400; font-size: var(--fs-lg); line-height: 1.1; }
+
+/* Cart bar as layered glass: tinted blur + top highlight + soft shadow. Solid fallback if blur is unsupported. */
+.cart-bar {
+  background: rgba(160, 42, 12, 0.94);
+  border: 1px solid rgba(255, 246, 228, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 24px rgba(40, 8, 0, 0.35);
+}
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .cart-bar {
+    background: linear-gradient(180deg, rgba(200, 62, 24, 0.86), rgba(150, 36, 10, 0.9));
+    -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5);
+  }
 }

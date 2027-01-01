@@ -16,7 +16,7 @@
 
   <div class="board">
     <div class="col-heading">To Prepare <span class="count" id="queueCount">0</span></div>
-    <div id="queueList"></div>
+    <div id="queueList" data-pl-skel="order"></div>
   </div>
 
   <script>document.write('<script src="config.js?t=' + Date.now() + '"><\/script>');</script>
@@ -73,7 +73,7 @@
           </div>
           ${o.notes ? `<div class="order-notes-alert">⚠️ ${o.notes}</div>` : ''}
           <ul class="order-items-list">
-            ${myItems.map(i => `<li>${i.qty}× ${i.name}${i.options ? ` <span class="order-tag">${i.options}</span>` : ''}</li>`).join('')}
+            ${myItems.map(i => `<li><span class="order-qty">${i.qty}×</span> ${i.name}${i.options ? ` <span class="order-tag">${i.options}</span>` : ''}</li>`).join('')}
           </ul>
           <div class="order-actions">
             <button class="btn-start" data-id="${o.orderId}">Start Order</button>

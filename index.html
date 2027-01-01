@@ -53,6 +53,14 @@
 
   <!-- Ordering screen: mobile-first, full-width menu, no side cart panel -->
   <div class="mobile-menu-wrap" id="orderScreen" style="display:none;">
+    <!-- Hero: one 21 KB photo, low priority, fixed height (no layout shift). Decorative — ordering never waits on it. -->
+    <header class="pl-hero">
+      <img class="pl-hero-img" src="hero.webp" width="600" height="312" alt="" decoding="async" fetchpriority="low" onload="this.classList.add('pl-loaded')">
+      <div class="pl-hero-copy">
+        <div class="pl-hero-kicker">Order Online</div>
+        <h2>What are you hungry for?</h2>
+      </div>
+    </header>
     <nav class="pl-cat-nav" id="catNav" aria-label="Menu categories"></nav>
     <div class="menu-scroll" id="menuScroll"></div>
     <div class="site-footer">
@@ -76,7 +84,7 @@
         <span>Subtotal</span>
         <span id="cartSubtotal">$0</span>
       </div>
-      <div class="cart-total-row" style="border-bottom:none; padding-bottom:0; margin-bottom:4px; font-size:0.85rem; color:var(--cream-dim);">
+      <div class="cart-total-row" style="border-bottom:none; padding-bottom:0; margin-bottom:4px; font-size:var(--fs-xs); color:var(--cream-dim);">
         <span>Card Transaction Fee (3%)</span>
         <span id="cartCardFee">$0</span>
       </div>
@@ -144,7 +152,7 @@
         <div id="card-container" style="margin:16px 0;"></div>
         <button class="checkout-btn" id="payNowBtn">Pay Now</button>
       </div>
-      <p id="paymentError" style="color:var(--danger); display:none; margin-top:10px; font-size:0.9rem;"></p>
+      <p id="paymentError" style="color:var(--danger); display:none; margin-top:10px; font-size:var(--fs-xs);"></p>
       <div class="cancel-link" id="paymentCancelBtn">Cancel</div>
     </div>
   </div>
@@ -414,6 +422,7 @@
           ${item.description ? `<div class="item-desc">${item.description}</div>` : ''}
           ${status === 'long_wait' ? `<div class="item-status-tag tag-wait">⏱ Long wait${note ? ' — ' + note : ''}</div>` : ''}
           ${outOfStock ? `<div class="item-status-tag tag-out">Out of stock${note ? ' — ' + note : ''}</div>` : ''}
+          ${window.__plMenuStatusLoaded ? '' : '<div class="pl-status-skel" aria-hidden="true"></div>'}
           <div class="item-price">$${displayPrice}</div>
           ${addonNote}
           <div class="item-controls">${controlsHtml}</div>
@@ -480,6 +489,7 @@
         menuStatusAppliedSeq = seq;
         const prevStatus = menuStatus;
         menuStatus = fresh;
+        window.__plMenuStatusLoaded = true;
         // Only touch the DOM for items whose status actually changed —
         // a routine poll where nothing's different now does nothing at
         // all, and even when something did change, only that one card
@@ -488,6 +498,8 @@
       } catch (err) {
         console.error('Menu status refresh failed', err);
       } finally {
+        window.__plMenuStatusLoaded = true;
+        if (window.Polish) Polish.skelDone(document.getElementById('menuScroll'));
         if (catNavCtl) catNavCtl.loading(false);
       }
     }

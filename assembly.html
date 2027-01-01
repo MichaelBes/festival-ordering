@@ -16,7 +16,7 @@
 
   <div class="board">
     <div class="col-heading">Put Together <span class="count" id="queueCount">0</span></div>
-    <div id="queueList"></div>
+    <div id="queueList" data-pl-skel="order"></div>
   </div>
 
   <!-- Shown only when an order needs both kitchens, so it's clear
@@ -82,7 +82,7 @@
           </div>
           ${o.notes ? `<div class="order-notes-alert">⚠️ ${o.notes}</div>` : ''}
           <ul class="order-items-list">
-            ${items.map(i => `<li>${i.qty}× ${i.name}${i.options ? ` <span class="order-tag">${i.options}</span>` : ''} <span class="history-meta">(${i.kitchen})</span></li>`).join('')}
+            ${items.map(i => `<li><span class="order-qty">${i.qty}×</span> ${i.name}${i.options ? ` <span class="order-tag">${i.options}</span>` : ''} <span class="history-meta">(${i.kitchen})</span></li>`).join('')}
           </ul>
           <div class="order-actions">
             <button class="btn-ready" data-id="${o.orderId}">Mark Ready</button>

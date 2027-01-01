@@ -410,7 +410,58 @@
     };
   }
 
+  /* ---------- R3-2. Skeleton handoff ---------- */
+  // Hosts declare data-pl-skel="order" | "row". We draw shaped placeholders the same size as the
+  // real cards, and when the page renders its first real content they fade in over them.
+  function skelMarkup(kind) {
+    var one = kind === 'row'
+      ? '<div class="pickup-row pl-skel" aria-hidden="true"><div class="pl-skel-bar pl-w-55 pl-h-lg"></div><div class="pl-skel-bar pl-w-20 pl-h-md"></div></div>'
+      : '<div class="order-card pl-skel" aria-hidden="true">' +
+          '<div class="pl-skel-top"><div class="pl-skel-bar pl-w-45 pl-h-md"></div><div class="pl-skel-bar pl-w-15 pl-h-sm"></div></div>' +
+          '<div class="pl-skel-bar pl-w-80 pl-h-lg"></div><div class="pl-skel-bar pl-w-60 pl-h-lg"></div>' +
+          '<div class="pl-skel-bar pl-w-100 pl-h-btn"></div></div>';
+    return one + one + one;
+  }
+  function setupSkeletons() {
+    var hosts = document.querySelectorAll('[data-pl-skel]');
+    Array.prototype.forEach.call(hosts, function (host) {
+      if (host.children.length) return;
+      host.innerHTML = skelMarkup(host.getAttribute('data-pl-skel'));
+      host.setAttribute('aria-busy', 'true');
+      var stall = setTimeout(function () {
+        if (host.querySelector('.pl-skel')) host.classList.add('pl-skel-stalled');
+      }, 12000);
+      if (!window.MutationObserver) return;
+      var mo = new MutationObserver(function () {
+        if (host.querySelector('.pl-skel')) return;          // still just placeholders
+        mo.disconnect(); clearTimeout(stall);
+        host.removeAttribute('aria-busy'); host.classList.remove('pl-skel-stalled');
+        if (reduced) return;
+        Array.prototype.slice.call(host.children, 0, 10).forEach(function (c, i) {
+          c.style.setProperty('--pl-i', i);
+          c.classList.add('pl-handoff-in');
+          setTimeout(function () { c.classList.remove('pl-handoff-in'); }, 500);
+        });
+      });
+      mo.observe(host, { childList: true });
+    });
+  }
+  // Menu cards: collapse the "checking availability" bars once status is known.
+  function skelDone(root) {
+    if (!root) return;
+    Array.prototype.forEach.call(root.querySelectorAll('.pl-status-skel'), function (n) {
+      if (reduced) { n.remove(); return; }
+      n.style.height = n.offsetHeight + 'px';
+      void n.offsetWidth;
+      n.classList.add('pl-skel-gone');
+      n.style.height = '0px';
+      setTimeout(function () { if (n.parentNode) n.remove(); }, 300);
+    });
+  }
+  setupSkeletons();
+
   window.Polish = {
+    skelDone: skelDone,
     reduced: reduced,
     toast: toast,
     pulse: pulse,
