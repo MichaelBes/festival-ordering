@@ -521,3 +521,8 @@ h1, h2, h3, .modal h2, .item-name, .category-label { text-wrap: balance; }
     -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5);
   }
 }
+
+/* Behind-the-scenes baseline: every page loads polish.css, so admin/kitchen/assembly/
+   pickup/history get the same no-tap-flash + press feedback as the customer page. */
+html { -webkit-tap-highlight-color: transparent; }
+button:active:not(:disabled) { transform: scale(.98); }
