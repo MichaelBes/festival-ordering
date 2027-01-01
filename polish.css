@@ -104,9 +104,9 @@
 .pl-odo-slot { display: inline-block; position: relative; vertical-align: baseline; white-space: pre; }
 .pl-odo-slot::before {
   content: attr(data-old); position: absolute; left: 0; top: 0;
-  animation: pl-odo-out 0.5s var(--pl-ease-out) var(--pl-d, 0ms) both;
+  animation: pl-odo-out 0.9s var(--pl-ease-out) var(--pl-d, 0ms) both;
 }
-.pl-odo-new { display: inline-block; animation: pl-odo-in 0.5s var(--pl-ease-out) var(--pl-d, 0ms) both; }
+.pl-odo-new { display: inline-block; animation: pl-odo-in 0.9s var(--pl-ease-out) var(--pl-d, 0ms) both; }
 @keyframes pl-odo-in  { from { opacity: 0; transform: translateY(calc(var(--pl-dir, 1) * 55%)); } to { opacity: 1; transform: none; } }
 /* Old digit is gone by 35% so old+new never read as a doubled ghost digit mid-roll. */
 @keyframes pl-odo-out { 0% { opacity: 1; transform: none; } 35% { opacity: 0; } 100% { opacity: 0; transform: translateY(calc(var(--pl-dir, 1) * -55%)); } }
