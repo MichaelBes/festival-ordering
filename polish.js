@@ -82,7 +82,7 @@
     var pt = prev.split(/(\d+)/), nt = next.split(/(\d+)/);
     if (pt.length !== nt.length) { node.textContent = next; return; }   // shape changed ("—" -> "$5"): no roll
     var dir = num(next) >= num(prev) ? 1 : -1;
-    var frag = document.createDocumentFragment();
+    var frag = document.createDocumentFragment(), rolled = false;
     for (var k = 0; k < nt.length; k++) {
       if (k % 2 === 0) { if (nt[k]) frag.appendChild(document.createTextNode(nt[k])); continue; } // non-digits: plain
       var a0 = pt[k], b0 = nt[k];
@@ -92,6 +92,7 @@
         var prevChar = pi >= 0 ? a0.charAt(pi) : '';
         var ch = b0.charAt(i);
         if (prevChar === ch) { frag.appendChild(document.createTextNode(ch)); continue; }
+        rolled = true;
         var slot = el('span', 'pl-odo-slot');
         slot.setAttribute('data-old', prevChar);
         slot.style.setProperty('--pl-dir', dir);
@@ -104,6 +105,14 @@
     }
     node.textContent = '';
     node.appendChild(frag);
+    // Settle: after the longest roll (30 ms delay + 240 ms) swap every slot for plain text. A newer call
+    // (data-pl-v changed) owns the node now, so the stale cleanup does nothing.
+    clearTimeout(node.__plSettle);
+    if (rolled) {
+      node.__plSettle = setTimeout(function () {
+        if (node.getAttribute('data-pl-v') === next) node.textContent = next;
+      }, 340);
+    }
   }
 
   /* ---------- 8. Collapse-then-remove ---------- */

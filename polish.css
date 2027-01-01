@@ -96,14 +96,18 @@
 .pl-pulse { animation: pl-pulse 0.32s var(--pl-ease-spring); }
 .cart-bar.pl-pulse { animation: pl-ring 0.55s ease-out; } /* ring only: no scale while the numbers roll */
 
-.pl-odo-slot { display: inline-block; position: relative; overflow: hidden; vertical-align: bottom; white-space: pre; line-height: 1.25; }
+/* A rolling digit must sit on the SAME baseline as the plain digits beside it. An inline-block with
+   overflow:hidden takes its bottom edge as its baseline (that is what made rolled digits ride high), and a
+   custom line-height made it taller than the line. So: no overflow, no line-height, baseline-aligned.
+   The old digit fades to 0 instead of being clipped, so no ghost top is left behind. */
+.pl-odo-slot { display: inline-block; position: relative; vertical-align: baseline; white-space: pre; }
 .pl-odo-slot::before {
   content: attr(data-old); position: absolute; left: 0; top: 0;
   animation: pl-odo-out 0.24s var(--pl-ease-out) var(--pl-d, 0ms) both;
 }
 .pl-odo-new { display: inline-block; animation: pl-odo-in 0.24s var(--pl-ease-out) var(--pl-d, 0ms) both; }
 @keyframes pl-odo-in  { from { opacity: 0.35; transform: translateY(calc(var(--pl-dir, 1) * 70%)); } to { opacity: 1; transform: none; } }
-@keyframes pl-odo-out { from { opacity: 1; transform: none; } to { opacity: 0.2; transform: translateY(calc(var(--pl-dir, 1) * -70%)); } }
+@keyframes pl-odo-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(calc(var(--pl-dir, 1) * -70%)); } }
 #cartBarTotal, #cartBarSummary, #cartTotal, #cartSubtotal, #cartCardFee, .stat-value { font-variant-numeric: tabular-nums; }
 
 /* ------------------------------------------------------------------ */
