@@ -630,3 +630,11 @@ body { overflow-x: clip; }
 .modal.pl-cart-empty #cartCloseBtn { display: none; }
 .modal.pl-cart-empty .cart-empty-state { padding: 24px 16px 12px; }
 .modal.pl-cart-empty .cart-empty-btn { margin-top: 20px; }
+
+/* Station cart panel: panel height is fixed by the screen; only the item list scrolls,
+   so Total/notes/Checkout stay pinned no matter how many items are added.
+   (Grid row + flex children need min-height:0 or content stretches the row.) */
+.menu-wrap { grid-template-rows: minmax(0, 1fr); }
+.cart-panel { min-height: 0; }
+.cart-panel .cart-lines { flex: 1 1 auto; min-height: 0; }
+@media (max-width: 900px) { .cart-panel { max-height: 48dvh; } }
