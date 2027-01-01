@@ -539,3 +539,10 @@ button:active:not(:disabled) { transform: scale(.98); }
 .cart-qty-stepper button { width: 32px; height: 32px; border-radius: 50%; border: none; background: transparent; color: #7A1F1F; font-size: 18px; font-weight: 700; line-height: 1; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
 .cart-qty-stepper button:active { transform: scale(.9); background: rgba(122,31,31,.08); }
 .cart-qty-num { min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; color: #241207; }
+
+/* Cart modal with many items: cap height, scroll only the item list (never sideways),
+   keep totals/checkout pinned. border-box stops 90vw+padding overflowing the screen. */
+.modal { box-sizing: border-box; max-height: 88dvh; display: flex; flex-direction: column; }
+.cart-lines { overflow-y: auto; overflow-x: hidden; min-height: 0; overscroll-behavior: contain; }
+.cart-line > span:first-child { min-width: 0; text-align: left; }
+body { overflow-x: clip; }
