@@ -429,11 +429,12 @@
           return `
           <div class="cart-line">
             <span>
-              <span class="qty">${line.qty}×</span>${line.name}
+              ${line.name}
               ${line.optionsText ? `<div class="cart-line-options">${line.optionsText}</div>` : ''}
               ${isDiscountedAddon ? `<div class="cart-line-options addon-note-active">✓ Meal discount applied</div>` : ''}
             </span>
             <span class="cart-line-right">
+              <span class="cart-qty-stepper"><button data-qty="-1" data-line="${line.lineId}" aria-label="One less">−</button><span class="cart-qty-num">${line.qty}</span><button data-qty="1" data-line="${line.lineId}" aria-label="One more">+</button></span>
               $${line.price * line.qty}
               <button class="cart-line-remove" data-remove="${line.lineId}" aria-label="Remove item"><svg class="pl-ico pl-ico-x" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
             </span>
@@ -479,6 +480,21 @@
 
     // Cart panel: remove a line entirely (works for both simple and customized lines).
     document.getElementById('cartLines').addEventListener('click', (e) => {
+      const qBtn = e.target.closest('button[data-qty]');
+      if (qBtn) {
+        const line = cart.find(l => l.lineId === qBtn.dataset.line);
+        if (!line) return;
+        if (line.qty + (+qBtn.dataset.qty) <= 0) {
+          const rm = qBtn.closest('.cart-line').querySelector('button[data-remove]');
+          if (rm) rm.click(); // last one: same collapse + Undo as the ✕
+          return;
+        }
+        line.qty += +qBtn.dataset.qty;
+        refreshCards([line.itemId]);
+        renderCart();
+        if (window.Polish) Polish.morph(document.querySelector('#cartLines button[data-qty="' + qBtn.dataset.qty + '"][data-line="' + line.lineId + '"]'));
+        return;
+      }
       const btn = e.target.closest('button[data-remove]');
       if (!btn) return;
       const lineEl = btn.closest('.cart-line');
