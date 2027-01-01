@@ -546,3 +546,6 @@ button:active:not(:disabled) { transform: scale(.98); }
 .cart-lines { overflow-y: auto; overflow-x: hidden; min-height: 0; overscroll-behavior: contain; }
 .cart-line > span:first-child { min-width: 0; text-align: left; }
 body { overflow-x: clip; }
+.cart-lines.pl-fade-bottom { -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); mask-image: linear-gradient(#000 calc(100% - 28px), transparent); }
+.cart-lines.pl-fade-top { -webkit-mask-image: linear-gradient(transparent, #000 28px); mask-image: linear-gradient(transparent, #000 28px); }
+.cart-lines.pl-fade-top.pl-fade-bottom { -webkit-mask-image: linear-gradient(transparent, #000 28px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(transparent, #000 28px, #000 calc(100% - 28px), transparent); }

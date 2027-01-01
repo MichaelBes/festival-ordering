@@ -528,6 +528,21 @@
   }
   setupSkeletons();
 
+  /* Scroll-edge fade: cart list fades at whichever edge has more items beyond it. */
+  (function () {
+    var list = document.getElementById('cartLines');
+    if (!list) return;
+    var update = function () {
+      var more = list.scrollHeight - list.clientHeight;
+      list.classList.toggle('pl-fade-top', list.scrollTop > 4);
+      list.classList.toggle('pl-fade-bottom', more > 4 && list.scrollTop < more - 4);
+    };
+    list.addEventListener('scroll', update, { passive: true });
+    new MutationObserver(update).observe(list, { childList: true });
+    window.addEventListener('resize', update);
+    update();
+  })();
+
   window.Polish = {
     skelDone: skelDone,
     reduced: reduced,
