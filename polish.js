@@ -115,7 +115,7 @@
         var slot = el('span', 'pl-odo-slot');
         slot.setAttribute('data-old', prevChar);
         slot.style.setProperty('--pl-dir', dir);
-        slot.style.setProperty('--pl-d', Math.min(fromRight * 20, 60) + 'ms');
+        slot.style.setProperty('--pl-d', Math.min(fromRight * 25, 75) + 'ms');
         var nw = el('span', 'pl-odo-new');
         nw.textContent = ch;
         slot.appendChild(nw);
@@ -124,13 +124,13 @@
     }
     node.textContent = '';
     node.appendChild(frag);
-    // Settle: after the longest roll (60 ms delay + 400 ms) swap every slot for plain text. A newer call
+    // Settle: after the longest roll (75 ms delay + 500 ms) swap every slot for plain text. A newer call
     // (data-pl-v changed) owns the node now, so the stale cleanup does nothing.
     clearTimeout(node.__plSettle);
     if (rolled) {
       node.__plSettle = setTimeout(function () {
         if (node.getAttribute('data-pl-v') === next) node.textContent = next;
-      }, 540);
+      }, 660);
     }
   }
 
@@ -164,9 +164,9 @@
     var a = from.getBoundingClientRect ? from.getBoundingClientRect() : from;
     var b = modal.getBoundingClientRect();              // true final rect: no animation transform in it now
     if (!a.width || !b.width) { modal.style.animation = ''; return; }
-    var scale = Math.max(0.3, Math.min(1, a.width / b.width));
-    var dx = (a.left + a.width / 2) - (b.left + b.width / 2);
-    var dy = (a.top + a.height / 2) - (b.top + b.height / 2);
+    var scale = Math.max(0.94, Math.min(1, a.width / b.width)); // gentle: a big scale jump reads as flicker/distortion
+    var dx = ((a.left + a.width / 2) - (b.left + b.width / 2)) * 0.5;
+    var dy = ((a.top + a.height / 2) - (b.top + b.height / 2)) * 0.35;
     var start = 'translate(' + dx + 'px,' + dy + 'px) scale(' + scale + ')';
     // 2. Collapsed state goes in as inline style NOW, in this same synchronous block.
     modal.style.transform = start; modal.style.opacity = '1'; // opaque from the first frame: a translucent modal ghosts the menu through it
@@ -174,7 +174,7 @@
     var anim = modal.animate([
       { transform: start, opacity: 1 },
       { transform: 'none', opacity: 1 }
-    ], { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' });
+    ], { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' });
     var reset = function () {
       modal.style.animation = ''; modal.style.transform = ''; modal.style.opacity = '';
       try { anim.cancel(); } catch (e) {}
