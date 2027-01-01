@@ -25,7 +25,7 @@
       <h1>Admin Access</h1>
       <div class="tagline">Enter the admin passcode to continue</div>
       <label for="pinInput">Passcode</label>
-      <input type="password" id="pinInput" inputmode="numeric" placeholder="••••" autocomplete="off">
+      <input type="password" id="pinInput" aria-label="Admin PIN" inputmode="numeric" placeholder="••••" autocomplete="off">
       <button class="continue-btn" id="pinSubmit">Enter</button>
       <p id="pinError" style="color:var(--danger); display:none; margin-top:10px;">Incorrect passcode.</p>
     </div>
@@ -316,7 +316,7 @@
                 <button class="status-btn ${current === 'long_wait' ? 'selected-wait' : ''}" data-id="${item.id}" data-status="long_wait">Long Wait</button>
                 <button class="status-btn ${current === 'out_of_stock' ? 'selected-out' : ''}" data-id="${item.id}" data-status="out_of_stock">Out of Stock</button>
               </div>
-              <input type="text" class="menu-status-note" data-note-id="${item.id}" placeholder="Optional note (e.g. back by 6pm)" value="${note}">
+              <input type="text" class="menu-status-note" aria-label="Availability note" data-note-id="${item.id}" placeholder="Optional note (e.g. back by 6pm)" value="${note}">
             </div>
           `;
         }).join('')}
