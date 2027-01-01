@@ -115,7 +115,7 @@
         var slot = el('span', 'pl-odo-slot');
         slot.setAttribute('data-old', prevChar);
         slot.style.setProperty('--pl-dir', dir);
-        slot.style.setProperty('--pl-d', Math.min(fromRight * 15, 30) + 'ms');
+        slot.style.setProperty('--pl-d', Math.min(fromRight * 20, 60) + 'ms');
         var nw = el('span', 'pl-odo-new');
         nw.textContent = ch;
         slot.appendChild(nw);
@@ -124,13 +124,13 @@
     }
     node.textContent = '';
     node.appendChild(frag);
-    // Settle: after the longest roll (30 ms delay + 240 ms) swap every slot for plain text. A newer call
+    // Settle: after the longest roll (60 ms delay + 400 ms) swap every slot for plain text. A newer call
     // (data-pl-v changed) owns the node now, so the stale cleanup does nothing.
     clearTimeout(node.__plSettle);
     if (rolled) {
       node.__plSettle = setTimeout(function () {
         if (node.getAttribute('data-pl-v') === next) node.textContent = next;
-      }, 340);
+      }, 540);
     }
   }
 
