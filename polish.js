@@ -530,6 +530,16 @@
 
   /* Scroll-edge fade: cart list fades at whichever edge has more items beyond it. */
   (function () {
+    document.querySelectorAll('.pl-cat-nav').forEach(function (nav) {
+      var upd = function () {
+        var more = nav.scrollWidth - nav.clientWidth;
+        nav.classList.toggle('pl-fade-left', nav.scrollLeft > 4);
+        nav.classList.toggle('pl-fade-right', more > 4 && nav.scrollLeft < more - 4);
+      };
+      nav.addEventListener('scroll', upd, { passive: true });
+      window.addEventListener('resize', upd);
+      upd(); setTimeout(upd, 500);
+    });
     var list = document.getElementById('cartLines');
     if (!list) return;
     var update = function () {
