@@ -36,12 +36,18 @@
     }
     var kind = opts.kind || 'info'; // info | error | success
     var t = el('div', 'pl-toast' + (kind === 'error' ? ' pl-error' : kind === 'success' ? ' pl-success' : ''));
-    t.innerHTML = '<span class="pl-toast-dot"></span><span>' + esc(message) + '</span>';
+    t.innerHTML = '<span class="pl-toast-dot"></span><span class="pl-toast-msg">' + esc(message) + '</span>';
+    if (opts.action) {
+      var ab = el('button', 'pl-toast-action'); ab.type = 'button'; ab.textContent = opts.action.label || 'Undo';
+      ab.addEventListener('click', function (ev) { ev.stopPropagation(); dismissMe(); try { opts.action.onClick(); } catch (e) {} });
+      t.appendChild(ab);
+    }
     toastHost.insertBefore(t, toastHost.firstChild); // newest on top
     while (toastHost.children.length > MAX_TOASTS) dismiss(toastHost.lastChild, true);
 
     var timer = null;
     function dismissMe() { clearTimeout(timer); dismiss(t); }
+    if (opts.action) t.classList.add('pl-has-action');
     t.addEventListener('click', dismissMe);
     // Errors that a volunteer must act on stay until tapped (ms: 0 = sticky).
     var ms = opts.ms != null ? opts.ms : (kind === 'error' ? 6000 : 2600);
@@ -393,6 +399,14 @@
     };
   }
 
+  /* ---------- Checkout step direction: forward slides in from the right, back from the left ---------- */
+  function stepIn(backdrop, dir) {
+    if (!backdrop || reduced) return;
+    backdrop.classList.remove('pl-step-fwd', 'pl-step-back');
+    backdrop.classList.add(dir === 'back' ? 'pl-step-back' : 'pl-step-fwd');
+    setTimeout(function () { backdrop.classList.remove('pl-step-fwd', 'pl-step-back'); }, 420);
+  }
+
   /* ---------- 9. Pop a freshly-selected button ---------- */
   function pop(node) {
     if (!node || reduced) return;
@@ -523,6 +537,7 @@
     bigCheckHtml: bigCheckHtml,
     categoryNav: categoryNav,
     pop: pop,
+    stepIn: stepIn,
     markLoadedImages: markLoadedImages,
     collapsibleNotes: collapsibleNotes
   };

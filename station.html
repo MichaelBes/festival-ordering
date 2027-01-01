@@ -485,9 +485,18 @@
       const lineId = btn.dataset.remove;
       const removed = cart.find(l => l.lineId === lineId);
       const apply = () => {
+        const idx = cart.findIndex(l => l.lineId === lineId);
         cart = cart.filter(l => l.lineId !== lineId);
         refreshCards(removed ? [removed.itemId] : []);
         renderCart();
+        if (removed && window.Polish) {
+          Polish.toast(removed.name + ' removed', { ms: 5000, action: { label: 'Undo', onClick: () => {
+            if (cart.some(l => l.lineId === removed.lineId)) return;
+            cart.splice(Math.max(0, Math.min(idx, cart.length)), 0, removed);
+            refreshCards([removed.itemId]);
+            renderCart();
+          } } });
+        }
       };
       if (window.Polish && lineEl) Polish.collapseThen(lineEl, apply); else apply();
     });
@@ -529,6 +538,8 @@
     });
 
     document.getElementById('customizeAddBtn').addEventListener('click', () => {
+      const addBtn = document.getElementById('customizeAddBtn');
+      if (addBtn.classList.contains('pl-success')) return; // already added, closing
       // Only note choices that differ from the standard/default option —
       // keeps the kitchen ticket clean when nothing's been changed.
       const notes = customizingItem.options
@@ -545,10 +556,16 @@
           price: customizingItem.price, qty: 1, kitchen: customizingItem.kitchen, optionsText,
         });
       }
-      document.getElementById('customizeModal').style.display = 'none';
-      refreshCards([customizingItem.id]);
-      renderCart();
-      pulseCard(customizingItem.id);
+      const finishAdd = () => {
+        document.getElementById('customizeModal').style.display = 'none';
+        refreshCards([customizingItem.id]);
+        renderCart();
+        pulseCard(customizingItem.id);
+      };
+      if (window.Polish) {
+        // brief "Added" check, then close
+        Polish.flashSuccess(addBtn, 'Added', 380).then(() => { finishAdd(); Polish.setBtnState(addBtn, 'idle'); });
+      } else finishAdd();
     });
 
     function cartTotal() {

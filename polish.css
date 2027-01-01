@@ -290,10 +290,41 @@
 .pl-note-wrap.pl-open { max-height: 160px; opacity: 1; }
 
 /* ------------------------------------------------------------------ */
+/* UPDATE: press feedback, undo bar, step slide, small details          */
+/* ------------------------------------------------------------------ */
+/* 1. Press feedback: controls sink slightly while held */
+.add-btn, .stepper button, .checkout-btn, .continue-btn, .customize-link, .cart-line-remove,
+.kitchen-choice-btn, .pay-btn, .cart-bar { transition: transform 0.14s var(--pl-ease-out); }
+.add-btn:active:not(:disabled), .stepper button:active:not(:disabled), .checkout-btn:active:not(:disabled):not(.pl-loading),
+.continue-btn:active:not(:disabled):not(.pl-loading), .customize-link:active, .cart-line-remove:active,
+.kitchen-choice-btn:active, .pay-btn:active, .cart-bar:active { transform: scale(0.97); }
+
+/* 2. Undo bar (toast with an action button) */
+.pl-toast.pl-has-action { align-items: center; }
+.pl-toast-msg { flex: 1 1 auto; min-width: 0; }
+.pl-toast-action {
+  flex: 0 0 auto; background: rgba(255,246,228,0.16); color: var(--gold-bright); border: 0; border-radius: 10px;
+  font: inherit; font-weight: 800; padding: 8px 14px; min-height: 40px; margin: -4px -6px -4px 0; cursor: pointer;
+  transition: transform 0.14s var(--pl-ease-out), background 0.15s;
+}
+.pl-toast-action:active { transform: scale(0.95); background: rgba(255,246,228,0.28); }
+
+/* 5. Checkout steps slide in the direction you are travelling */
+@keyframes pl-step-fwd  { from { opacity: 0; transform: translateX(28px); }  to { opacity: 1; transform: none; } }
+@keyframes pl-step-back { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+.modal-backdrop.pl-step-fwd .modal  { animation: pl-step-fwd 0.28s var(--pl-ease-out) both; }
+.modal-backdrop.pl-step-back .modal { animation: pl-step-back 0.28s var(--pl-ease-out) both; }
+
+/* 4. Small details: balanced headings, layered shadows */
+h1, h2, h3, .modal h2, .item-name, .category-label { text-wrap: balance; }
+.item-desc, .modal p { text-wrap: pretty; }
+:root { --shadow: 0 1px 2px rgba(36, 18, 7, 0.08), 0 4px 10px rgba(36, 18, 7, 0.07), 0 12px 24px rgba(36, 18, 7, 0.06); }
+
+/* ------------------------------------------------------------------ */
 /* Reduced motion: switch the whole layer off                           */
 /* ------------------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
-  .modal-backdrop, .modal, .pl-toast, .pl-pulse, .pl-odo-char, .pl-odo-slot::before, .pl-odo-new, .pl-cat-ghost, .pl-cat-glide, .pl-collapse,
+  .modal-backdrop, .modal, .pl-toast, .pl-toast-action, .add-btn, .stepper button, .checkout-btn, .continue-btn, .cart-bar, .pl-pulse, .pl-odo-char, .pl-odo-slot::before, .pl-odo-new, .pl-cat-ghost, .pl-cat-glide, .pl-collapse,
   .status-btn, .pl-note-wrap, .pl-hold-done {
     animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important;
   }
