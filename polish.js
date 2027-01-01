@@ -23,6 +23,22 @@
   }
   function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
 
+  /* Flash a class for `ms`, restartable. Every call bumps a per-node version; a timer only removes
+     the class if it is still the newest call, so a fast second tap is never cut short by the first
+     tap's timer. Reflow between remove and add makes even a same-class re-add restart cleanly. */
+  function flashClass(node, add, all, ms) {
+    var toks = node.__plTok || (node.__plTok = {});
+    var key = all.join(' ');
+    var v = toks[key] = (toks[key] || 0) + 1;
+    for (var i = 0; i < all.length; i++) node.classList.remove(all[i]);
+    void node.offsetWidth; // force reflow so the animation restarts
+    node.classList.add(add);
+    setTimeout(function () {
+      if (toks[key] !== v) return; // a newer call owns the class now
+      for (var j = 0; j < all.length; j++) node.classList.remove(all[j]);
+    }, ms);
+  }
+
   /* ---------- 7. Toasts (replace alert()) ---------- */
   var toastHost = null;
   var MAX_TOASTS = 3;
@@ -65,10 +81,7 @@
   /* ---------- 2. Pulse + odometer ---------- */
   function pulse(node) {
     if (!node || reduced) return;
-    node.classList.remove('pl-pulse');
-    void node.offsetWidth; // restart the animation
-    node.classList.add('pl-pulse');
-    setTimeout(function () { node.classList.remove('pl-pulse'); }, 600);
+    flashClass(node, 'pl-pulse', ['pl-pulse'], 600);
   }
 
   function num(s) {
@@ -402,23 +415,19 @@
   /* ---------- Stepper icon morph: the +/- glyph briefly shrinks toward a dot, then returns ---------- */
   function morph(btn) {
     if (!btn || reduced) return;
-    btn.classList.remove('pl-morph'); void btn.offsetWidth; btn.classList.add('pl-morph');
-    setTimeout(function () { btn.classList.remove('pl-morph'); }, 320);
+    flashClass(btn, 'pl-morph', ['pl-morph'], 320);
   }
 
   /* ---------- Checkout step direction: forward slides in from the right, back from the left ---------- */
   function stepIn(backdrop, dir) {
     if (!backdrop || reduced) return;
-    backdrop.classList.remove('pl-step-fwd', 'pl-step-back');
-    backdrop.classList.add(dir === 'back' ? 'pl-step-back' : 'pl-step-fwd');
-    setTimeout(function () { backdrop.classList.remove('pl-step-fwd', 'pl-step-back'); }, 420);
+    flashClass(backdrop, dir === 'back' ? 'pl-step-back' : 'pl-step-fwd', ['pl-step-fwd', 'pl-step-back'], 420);
   }
 
   /* ---------- 9. Pop a freshly-selected button ---------- */
   function pop(node) {
     if (!node || reduced) return;
-    node.classList.remove('pl-pop'); void node.offsetWidth; node.classList.add('pl-pop');
-    setTimeout(function () { node.classList.remove('pl-pop'); }, 500);
+    flashClass(node, 'pl-pop', ['pl-pop'], 500);
   }
 
   /* ---------- 3. Menu photos: shimmer until the image has loaded ---------- */
