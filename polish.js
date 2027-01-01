@@ -532,10 +532,12 @@
   (function () {
     var wireNav = function (nav) {
       if (nav.__plFade) return; nav.__plFade = true;
+      var wrap = document.createElement('div'); wrap.className = 'pl-cat-wrap';
+      nav.parentNode.insertBefore(wrap, nav); wrap.appendChild(nav); nav.__plWrap = wrap;
       var upd = function () {
         var more = nav.scrollWidth - nav.clientWidth;
-        nav.classList.toggle('pl-fade-left', nav.scrollLeft > 4);
-        nav.classList.toggle('pl-fade-right', more > 4 && nav.scrollLeft < more - 4);
+        nav.__plWrap.classList.toggle('pl-fade-left', nav.scrollLeft > 4);
+        nav.__plWrap.classList.toggle('pl-fade-right', more > 4 && nav.scrollLeft < more - 4);
       };
       nav.addEventListener('scroll', upd, { passive: true });
       window.addEventListener('resize', upd);

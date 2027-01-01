@@ -554,8 +554,11 @@ body { overflow-x: clip; }
 .pl-scroll-hint.on { opacity: 1; transform: translate(-50%, 0); }
 
 /* Category fade as overlay gradients (masking the nav also faded its background/border). */
-.pl-cat-nav::before, .pl-cat-nav::after { content: ""; position: absolute; top: 0; bottom: 0; width: 36px; pointer-events: none; opacity: 0; transition: opacity .25s; z-index: 2; }
-.pl-cat-nav::before { left: 0; background: linear-gradient(90deg, var(--bg), transparent); }
-.pl-cat-nav::after { right: 0; background: linear-gradient(270deg, var(--bg), transparent); }
-.pl-cat-nav.pl-fade-left::before { opacity: 1; }
-.pl-cat-nav.pl-fade-right::after { opacity: 1; }
+.pl-cat-wrap::before, .pl-cat-wrap::after { content: ""; position: absolute; top: 0; bottom: 0; width: 36px; pointer-events: none; opacity: 0; transition: opacity .25s; z-index: 2; }
+.pl-cat-wrap::before { left: 0; background: linear-gradient(90deg, var(--bg), transparent); }
+.pl-cat-wrap::after { right: 0; background: linear-gradient(270deg, var(--bg), transparent); }
+.pl-cat-wrap.pl-fade-left::before { opacity: 1; }
+.pl-cat-wrap.pl-fade-right::after { opacity: 1; }
+
+.pl-cat-wrap { position: sticky; top: 0; z-index: 6; }
+.pl-cat-wrap > .pl-cat-nav { position: static; }
